@@ -1,0 +1,15 @@
+manifestVersion: 2
+
+project:
+  name: my-application
+  unknownProperty: invalid
+
+architecture: modular-monolith
+
+profiles:
+  - typescript/node
+  - typescript/node
+
+projectLifecycle: invalid-lifecycle
+
+unknownProperty: true

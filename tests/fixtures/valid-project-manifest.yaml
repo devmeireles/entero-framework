@@ -1,0 +1,12 @@
+manifestVersion: 1
+
+project:
+  name: my-application
+
+architecture: modular-monolith
+
+profiles:
+  - typescript/node
+  - typescript/next
+
+projectLifecycle: greenfield
