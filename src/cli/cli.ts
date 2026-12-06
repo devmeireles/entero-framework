@@ -11,6 +11,7 @@ import { createRuleDocumentLoader } from "../registry/rule-document-loader.js";
 import { createPrincipleDocumentLoader } from "../registry/principle-document-loader.js";
 import { loadProjectManifest } from "../manifest/project-manifest-loader.js";
 import { ValidationEngine } from "../validator/validation-engine.js";
+import { createSpecificationDocumentLoader } from "../registry/specification-document-loader.js";
 
 const FRAMEWORK_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -189,6 +190,10 @@ export async function validateProject(workingDirectory: string = process.cwd()):
       createPrincipleDocumentLoader({
         schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "principle.schema.json"),
         commonSchemaPath: resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json"),
+      }),
+      createSpecificationDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas/specification.schema.json"),
+        commonSchemaPath: resolve(FRAMEWORK_ROOT, "schemas/knowledge-document.schema.json"),
       }),
     ],
   });

@@ -1,0 +1,30 @@
+id: specification.ddd.value-object
+kind: specification
+title: Value Object Specification
+version: 1.0.0
+status: active
+objective: >
+  Define the structural and behavioral requirements
+  for domain value objects.
+requirements:
+  - Value objects must be immutable after creation.
+  - Value objects must validate their own invariants.
+  - Value objects must be compared by their values.
+acceptanceCriteria:
+  - Attempts to create invalid values must be rejected.
+  - Equivalent values must be considered equal.
+  - Public operations must not expose mutable internal state.
+references:
+  - id: principle.ddd.domain-model-centrality
+    relationship: related-to
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - value-object
+  - domain-model

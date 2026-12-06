@@ -1,0 +1,15 @@
+
+id: specification.ddd.invalid
+kind: specification
+title: Invalid YAML
+version: 1.0.0
+status: active
+objective: >
+  Invalid YAML fixture
+requirements:
+  - First requirement
+  - Second requirement
+acceptanceCriteria:
+  - First criterion
+  invalid indentation: [
+references: []

@@ -1,0 +1,33 @@
+id: rule.ddd.bounded-context-isolation
+kind: rule
+title: Bounded Context Isolation
+version: 1.0.0
+status: active
+classification: MUST
+scope:
+  - domain
+  - modules
+description: >
+  Each bounded context must preserve ownership of its domain
+  model and business rules. A context must not directly depend
+  on the internal implementation details of another context.
+  Cross-context interactions must occur through explicitly
+  defined contracts.
+rationale: >
+  Explicit boundaries prevent accidental coupling between
+  domain models and allow each context to evolve independently.
+references:
+  - id: principle.ddd.bounded-contexts
+    relationship: implements
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - bounded-context
+  - modularity
+  - isolation

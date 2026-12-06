@@ -1,0 +1,32 @@
+id: rule.ddd.domain-invariants
+kind: rule
+title: Domain Invariants Enforcement
+version: 1.0.0
+status: active
+classification: MUST
+scope:
+  - domain
+description: >
+  Domain invariants must be enforced by the domain model.
+  Application services, controllers, and infrastructure
+  components must not be the sole guardians of business
+  invariants.
+rationale: >
+  Business invariants define the valid state and behavior
+  of domain concepts. Enforcing them within the domain model
+  protects consistency regardless of how the domain is used.
+references:
+  - id: principle.ddd.domain-model-centrality
+    relationship: implements
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - domain-invariants
+  - business-rules
+  - domain-model

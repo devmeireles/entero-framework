@@ -27,6 +27,7 @@ const DOCUMENT_KINDS = new Set<KnowledgeDocumentKind>([
   "adr",
   "workflow",
   "technology-profile",
+  "specification",
 ]);
 
 export interface KnowledgeRegistryBuilderOptions {

@@ -1,0 +1,11 @@
+id: specification.ddd.invalid
+kind: specification
+title: Invalid Specification
+version: 1.0.0
+status: active
+objective: ""
+requirements: []
+acceptanceCriteria: []
+references: []
+applicability: {}
+tags: []

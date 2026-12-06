@@ -1,0 +1,35 @@
+id: rule.clean.dependency-inversion
+kind: rule
+title: Dependency Inversion at Boundaries
+version: 1.0.0
+status: active
+classification: MUST
+scope:
+  - application
+  - infrastructure
+description: >
+  High-level application policies must depend on abstractions
+  rather than concrete infrastructure implementations.
+  Infrastructure adapters must implement or fulfill contracts
+  defined by the inner application layers.
+rationale: >
+  Dependency inversion keeps application policies independent
+  from infrastructure choices and allows technical
+  implementations to be replaced without changing
+  application behavior.
+references:
+  - id: principle.clean-architecture.dependency-rule
+    relationship: implements
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - clean-architecture
+  - dependency-inversion
+  - application
+  - infrastructure
+  - ports-and-adapters

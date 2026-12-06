@@ -4,22 +4,19 @@ title: Domain Layer Independence
 version: 1.0.0
 status: active
 classification: MUST
-
 scope:
   - domain
-
 description: >
   The domain layer must not depend on application,
-  infrastructure, or presentation concerns.
-
+  infrastructure, presentation, or framework-specific
+  implementations.
 rationale: >
-  Domain logic must remain independent of technical
-  implementation details. This preserves the integrity
-  of the domain model and allows business rules to evolve
-  independently from infrastructure choices.
-
-references: []
-
+  The domain layer contains business policies and rules.
+  Keeping it independent protects the domain model from
+  changes in technical implementation details.
+references:
+  - id: principle.clean-architecture.dependency-rule
+    relationship: implements
 applicability:
   architectures:
     - modular-monolith
@@ -27,8 +24,8 @@ applicability:
   projectLifecycle:
     - greenfield
     - brownfield
-
 tags:
-  - ddd
   - clean-architecture
   - domain
+  - dependency-rule
+  - independence
