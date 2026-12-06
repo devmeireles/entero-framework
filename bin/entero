@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+if [[ ! -d "$ROOT/node_modules" ]]; then
+  echo "Entero dependencies are not installed."
+  echo "Run: pnpm --dir \"$ROOT\" install"
+  exit 1
+fi
+
+exec pnpm --dir "$ROOT" exec tsx "$ROOT/src/cli/index.ts" "$@"

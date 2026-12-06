@@ -1,0 +1,34 @@
+id: rule.domain.no-framework-dependencies
+kind: rule
+title: Domain Layer Independence
+version: 1.0.0
+status: active
+classification: MUST
+
+scope:
+  - domain
+
+description: >
+  The domain layer must not depend on application,
+  infrastructure, or presentation concerns.
+
+rationale: >
+  Domain logic must remain independent of technical
+  implementation details. This preserves the integrity
+  of the domain model and allows business rules to evolve
+  independently from infrastructure choices.
+
+references: []
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - clean-architecture
+  - domain

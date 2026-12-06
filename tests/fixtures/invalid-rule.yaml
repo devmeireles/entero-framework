@@ -1,0 +1,11 @@
+id: rule.domain.invalid-example
+kind: rule
+title: Invalid Rule
+version: 1.0.0
+status: active
+scope:
+  - domain
+description: This rule is intentionally invalid.
+rationale: It is missing the classification field.
+references: []
+tags: []
