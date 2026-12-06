@@ -1,10 +1,6 @@
-import type {
-  ValidationContext,
-} from "../contracts/validation-context.js";
+import type { ValidationContext } from "../contracts/validation-context.js";
 
-import type {
-  Validator,
-} from "../contracts/validator.js";
+import type { Validator } from "../contracts/validator.js";
 
 import type {
   ValidationIssue,
@@ -12,9 +8,7 @@ import type {
   ValidatorResult,
 } from "../contracts/validation-result.js";
 
-import {
-  KnowledgeValidationError,
-} from "../validation-error.js";
+import { KnowledgeValidationError } from "../validation-error.js";
 
 export class ValidationRunner {
   private readonly validators: readonly Validator[];
@@ -24,9 +18,7 @@ export class ValidationRunner {
 
     for (const validator of validators) {
       if (validatorIds.has(validator.id)) {
-        throw new KnowledgeValidationError(
-          `Duplicate validator ID "${validator.id}".`,
-        );
+        throw new KnowledgeValidationError(`Duplicate validator ID "${validator.id}".`);
       }
 
       validatorIds.add(validator.id);
@@ -35,9 +27,7 @@ export class ValidationRunner {
     this.validators = [...validators];
   }
 
-  public async run(
-    context: ValidationContext,
-  ): Promise<ValidationReport> {
+  public async run(context: ValidationContext): Promise<ValidationReport> {
     const results: ValidatorResult[] = [];
 
     for (const validator of this.validators) {
@@ -47,9 +37,7 @@ export class ValidationRunner {
         issues = await validator.validate(context);
       } catch (error: unknown) {
         const message =
-          error instanceof Error
-            ? error.message
-            : "Unknown validator execution error.";
+          error instanceof Error ? error.message : "Unknown validator execution error.";
 
         issues = [
           {
@@ -66,21 +54,13 @@ export class ValidationRunner {
       });
     }
 
-    const allIssues = results.flatMap(
-      (result) => result.issues,
-    );
+    const allIssues = results.flatMap((result) => result.issues);
 
-    const errors = allIssues.filter(
-      (issue) => issue.severity === "error",
-    ).length;
+    const errors = allIssues.filter((issue) => issue.severity === "error").length;
 
-    const warnings = allIssues.filter(
-      (issue) => issue.severity === "warning",
-    ).length;
+    const warnings = allIssues.filter((issue) => issue.severity === "warning").length;
 
-    const infos = allIssues.filter(
-      (issue) => issue.severity === "info",
-    ).length;
+    const infos = allIssues.filter((issue) => issue.severity === "info").length;
 
     return {
       passed: errors === 0,

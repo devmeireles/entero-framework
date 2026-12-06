@@ -1,21 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  validateDependencyCycles,
-} from "../../src/registry/services/dependency-validator.js";
+import { validateDependencyCycles } from "../../src/registry/services/dependency-validator.js";
 
-import type {
-  RegisteredKnowledgeDocument,
-} from "../../src/registry/contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "../../src/registry/contracts/registered-document.js";
 
-import type {
-  KnowledgeDocument,
-} from "../../src/core/knowledge-document.js";
+import type { KnowledgeDocument } from "../../src/core/knowledge-document.js";
 
-function createDocument(
-  id: string,
-  dependencies: readonly string[],
-): RegisteredKnowledgeDocument {
+function createDocument(id: string, dependencies: readonly string[]): RegisteredKnowledgeDocument {
   const document: KnowledgeDocument = {
     id,
     kind: "rule",
@@ -39,12 +30,8 @@ function createDocument(
 describe("Dependency validator", () => {
   it("should accept an acyclic dependency graph", () => {
     const documents = [
-      createDocument("rule.domain.first", [
-        "rule.domain.second",
-      ]),
-      createDocument("rule.domain.second", [
-        "rule.domain.third",
-      ]),
+      createDocument("rule.domain.first", ["rule.domain.second"]),
+      createDocument("rule.domain.second", ["rule.domain.third"]),
       createDocument("rule.domain.third", []),
     ];
 
@@ -53,23 +40,15 @@ describe("Dependency validator", () => {
 
   it("should reject circular dependencies", () => {
     const documents = [
-      createDocument("rule.domain.first", [
-        "rule.domain.second",
-      ]),
-      createDocument("rule.domain.second", [
-        "rule.domain.third",
-      ]),
-      createDocument("rule.domain.third", [
-        "rule.domain.first",
-      ]),
+      createDocument("rule.domain.first", ["rule.domain.second"]),
+      createDocument("rule.domain.second", ["rule.domain.third"]),
+      createDocument("rule.domain.third", ["rule.domain.first"]),
     ];
 
     const issues = validateDependencyCycles(documents);
 
     expect(issues).toHaveLength(1);
-    expect(issues[0]?.message).toContain(
-      "Circular dependency detected",
-    );
+    expect(issues[0]?.message).toContain("Circular dependency detected");
   });
 
   it("should ignore non-dependency references", () => {
@@ -87,9 +66,6 @@ describe("Dependency validator", () => {
       },
     };
 
-    expect(
-      validateDependencyCycles([first, second]),
-    ).toHaveLength(0);
+    expect(validateDependencyCycles([first, second])).toHaveLength(0);
   });
 });
-

@@ -1,6 +1,4 @@
-import type {
-  ProjectLifecycle,
-} from "../resolver/contracts/resolution-context.js";
+import type { ProjectLifecycle } from "../resolver/contracts/resolution-context.js";
 
 export interface ProjectManifest {
   readonly manifestVersion: 1;

@@ -32,8 +32,5 @@ export async function discoverKnowledgeDocuments(
     }
   }
 
-  return discoveredFiles.sort((left, right) =>
-    left.localeCompare(right),
-  );
+  return discoveredFiles.sort((left, right) => left.localeCompare(right));
 }
-

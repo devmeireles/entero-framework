@@ -7,9 +7,7 @@ export class KnowledgeRegistryError extends Error {
   public readonly issues: readonly KnowledgeRegistryIssue[];
 
   public constructor(issues: readonly KnowledgeRegistryIssue[]) {
-    const message = issues
-      .map((issue) => `${issue.sourcePath}: ${issue.message}`)
-      .join("\n");
+    const message = issues.map((issue) => `${issue.sourcePath}: ${issue.message}`).join("\n");
 
     super(`Knowledge Registry construction failed:\n${message}`);
 
@@ -17,4 +15,3 @@ export class KnowledgeRegistryError extends Error {
     this.issues = issues;
   }
 }
-

@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  KnowledgeDocumentApplicability,
-} from "../../src/core/knowledge-document.js";
+import type { KnowledgeDocumentApplicability } from "../../src/core/knowledge-document.js";
 
-import {
-  matchApplicability,
-} from "../../src/resolver/services/applicability-matcher.js";
+import { matchApplicability } from "../../src/resolver/services/applicability-matcher.js";
 
-import type {
-  ResolutionContext,
-} from "../../src/resolver/contracts/resolution-context.js";
+import type { ResolutionContext } from "../../src/resolver/contracts/resolution-context.js";
 
 const context: ResolutionContext = {
   architecture: "modular-monolith",
@@ -22,9 +16,7 @@ describe("Applicability matcher", () => {
   it("should match an unrestricted document", () => {
     const applicability: KnowledgeDocumentApplicability = {};
 
-    expect(
-      matchApplicability(applicability, context),
-    ).toEqual({
+    expect(matchApplicability(applicability, context)).toEqual({
       matchedDimensions: [],
     });
   });
@@ -36,14 +28,8 @@ describe("Applicability matcher", () => {
       projectLifecycle: ["greenfield"],
     };
 
-    expect(
-      matchApplicability(applicability, context),
-    ).toEqual({
-      matchedDimensions: [
-        "architecture",
-        "profile",
-        "projectLifecycle",
-      ],
+    expect(matchApplicability(applicability, context)).toEqual({
+      matchedDimensions: ["architecture", "profile", "projectLifecycle"],
     });
   });
 
@@ -52,9 +38,7 @@ describe("Applicability matcher", () => {
       architectures: ["microservices"],
     };
 
-    expect(
-      matchApplicability(applicability, context),
-    ).toBeUndefined();
+    expect(matchApplicability(applicability, context)).toBeUndefined();
   });
 
   it("should reject when none of the required profiles match", () => {
@@ -62,9 +46,7 @@ describe("Applicability matcher", () => {
       profiles: ["dotnet/aspnet"],
     };
 
-    expect(
-      matchApplicability(applicability, context),
-    ).toBeUndefined();
+    expect(matchApplicability(applicability, context)).toBeUndefined();
   });
 
   it("should reject an incompatible project lifecycle", () => {
@@ -72,9 +54,7 @@ describe("Applicability matcher", () => {
       projectLifecycle: ["brownfield"],
     };
 
-    expect(
-      matchApplicability(applicability, context),
-    ).toBeUndefined();
+    expect(matchApplicability(applicability, context)).toBeUndefined();
   });
 
   it("should treat empty applicability arrays as unrestricted", () => {
@@ -84,9 +64,7 @@ describe("Applicability matcher", () => {
       projectLifecycle: [],
     };
 
-    expect(
-      matchApplicability(applicability, context),
-    ).toEqual({
+    expect(matchApplicability(applicability, context)).toEqual({
       matchedDimensions: [],
     });
   });

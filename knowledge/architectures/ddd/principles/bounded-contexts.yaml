@@ -1,0 +1,35 @@
+id: principle.ddd.bounded-contexts
+kind: principle
+title: Bounded Contexts
+version: 1.0.0
+status: active
+statement: >
+  Every domain model must have an explicit boundary within
+  which its concepts and language have a consistent meaning.
+description: >
+  A bounded context defines the scope in which a particular
+  domain model is valid. Different contexts may represent
+  similar concepts differently according to their own
+  business responsibilities and language.
+rationale: >
+  Explicit boundaries prevent models from becoming excessively
+  coupled and allow different parts of a complex domain to
+  evolve independently.
+implications:
+  - Domain models must have clearly defined responsibilities and boundaries.
+  - Concepts should not be shared across contexts without an explicit integration strategy.
+  - Inter-context communication must use defined contracts.
+  - A modular monolith should preserve context boundaries even when modules share a deployment.
+references: []
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - bounded-context
+  - domain-model
+  - modularity

@@ -1,0 +1,33 @@
+id: principle.ddd.domain-model-centrality
+kind: principle
+title: Domain Model Centrality
+version: 1.0.0
+status: active
+statement: >
+  The domain model must be the central expression of the
+  business domain and its rules.
+description: >
+  Business concepts, behavior, and invariants should be
+  explicitly represented in the domain model. Domain knowledge
+  should not be scattered across application services,
+  infrastructure components, or presentation logic.
+rationale: >
+  A model that centralizes domain knowledge is easier to
+  understand, evolve, test, and protect from technical concerns.
+implications:
+  - Business rules belong in domain objects when they represent domain behavior.
+  - Application services coordinate use cases instead of owning domain rules.
+  - Infrastructure concerns must not dictate domain model behavior.
+  - Domain invariants must be enforced within the domain model.
+references: []
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - domain-model
+  - modeling

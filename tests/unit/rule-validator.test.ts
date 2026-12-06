@@ -7,20 +7,11 @@ import { parse } from "yaml";
 import { validateRule } from "../../src/knowledge/rule-validator.js";
 
 const schemaPath = resolve(process.cwd(), "schemas/rule.schema.json");
-const commonSchemaPath = resolve(
-  process.cwd(),
-  "schemas/knowledge-document.schema.json",
-);
+const commonSchemaPath = resolve(process.cwd(), "schemas/knowledge-document.schema.json");
 
-const validRulePath = resolve(
-  process.cwd(),
-  "knowledge/core/rules/domain-layer-independence.yaml",
-);
+const validRulePath = resolve(process.cwd(), "knowledge/core/rules/domain-layer-independence.yaml");
 
-const invalidRulePath = resolve(
-  process.cwd(),
-  "tests/fixtures/invalid-rule.yaml",
-);
+const invalidRulePath = resolve(process.cwd(), "tests/fixtures/invalid-rule.yaml");
 
 async function readSchemas(): Promise<{
   schema: object;
@@ -43,20 +34,12 @@ describe("Rule validator", () => {
     const content = await readFile(validRulePath, "utf8");
     const document: unknown = parse(content);
 
-    const result = validateRule(
-      document,
-      schemas.schema,
-      schemas.commonSchema,
-    );
+    const result = validateRule(document, schemas.schema, schemas.commonSchema);
 
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
-    expect(result.rule?.id).toBe(
-      "rule.domain.no-framework-dependencies",
-    );
-    expect(result.rule?.applicability.architectures).toContain(
-      "modular-monolith",
-    );
+    expect(result.rule?.id).toBe("rule.domain.no-framework-dependencies");
+    expect(result.rule?.applicability.architectures).toContain("modular-monolith");
   });
 
   it("should reject a rule missing required properties", async () => {
@@ -64,11 +47,7 @@ describe("Rule validator", () => {
     const content = await readFile(invalidRulePath, "utf8");
     const document: unknown = parse(content);
 
-    const result = validateRule(
-      document,
-      schemas.schema,
-      schemas.commonSchema,
-    );
+    const result = validateRule(document, schemas.schema, schemas.commonSchema);
 
     expect(result.valid).toBe(false);
     expect(result.rule).toBeUndefined();
@@ -93,11 +72,7 @@ describe("Rule validator", () => {
       tags: [],
     };
 
-    const result = validateRule(
-      document,
-      schemas.schema,
-      schemas.commonSchema,
-    );
+    const result = validateRule(document, schemas.schema, schemas.commonSchema);
 
     expect(result.valid).toBe(false);
     expect(result.errors).toHaveLength(1);
@@ -122,11 +97,7 @@ describe("Rule validator", () => {
       unexpected: true,
     };
 
-    const result = validateRule(
-      document,
-      schemas.schema,
-      schemas.commonSchema,
-    );
+    const result = validateRule(document, schemas.schema, schemas.commonSchema);
 
     expect(result.valid).toBe(false);
   });
@@ -154,11 +125,7 @@ describe("Rule validator", () => {
       tags: [],
     };
 
-    const result = validateRule(
-      document,
-      schemas.schema,
-      schemas.commonSchema,
-    );
+    const result = validateRule(document, schemas.schema, schemas.commonSchema);
 
     expect(result.valid).toBe(false);
   });
@@ -183,11 +150,7 @@ describe("Rule validator", () => {
       tags: [],
     };
 
-    const result = validateRule(
-      document,
-      schemas.schema,
-      schemas.commonSchema,
-    );
+    const result = validateRule(document, schemas.schema, schemas.commonSchema);
 
     expect(result.valid).toBe(false);
   });

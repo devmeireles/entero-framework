@@ -1,14 +1,8 @@
-import type {
-  KnowledgeDocument,
-} from "../../core/knowledge-document.js";
+import type { KnowledgeDocument } from "../../core/knowledge-document.js";
 
-import type {
-  RegisteredKnowledgeDocument,
-} from "../contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "../contracts/registered-document.js";
 
-import type {
-  KnowledgeRegistryIssue,
-} from "../knowledge-registry-error.js";
+import type { KnowledgeRegistryIssue } from "../knowledge-registry-error.js";
 
 export function validateReferences(
   documents: readonly RegisteredKnowledgeDocument[],
@@ -52,4 +46,3 @@ export function validateReferences(
 
   return issues;
 }
-

@@ -1,0 +1,12 @@
+id: principle.ddd.invalid
+kind: principle
+title: Invalid Principle
+version: 1.0.0
+status: active
+statement: A valid statement.
+description: A valid description.
+rationale: A valid rationale.
+implications: []
+references: []
+applicability: {}
+tags: []

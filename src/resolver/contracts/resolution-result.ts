@@ -1,15 +1,8 @@
-import type {
-  RegisteredKnowledgeDocument,
-} from "../../registry/contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "../../registry/contracts/registered-document.js";
 
-import type {
-  ResolutionContext,
-} from "./resolution-context.js";
+import type { ResolutionContext } from "./resolution-context.js";
 
-export type ApplicabilityDimension =
-  | "architecture"
-  | "profile"
-  | "projectLifecycle";
+export type ApplicabilityDimension = "architecture" | "profile" | "projectLifecycle";
 
 export type ResolutionReason =
   | {
@@ -21,8 +14,7 @@ export type ResolutionReason =
       readonly requiredBy: string;
     };
 
-export interface ResolvedKnowledgeDocument
-  extends RegisteredKnowledgeDocument {
+export interface ResolvedKnowledgeDocument extends RegisteredKnowledgeDocument {
   readonly reasons: readonly ResolutionReason[];
 }
 

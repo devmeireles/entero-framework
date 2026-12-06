@@ -4,18 +4,11 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  ProjectManifestValidationError,
-} from "../../src/manifest/project-manifest-error.js";
+import { ProjectManifestValidationError } from "../../src/manifest/project-manifest-error.js";
 
-import {
-  validateProjectManifest,
-} from "../../src/manifest/project-manifest-validator.js";
+import { validateProjectManifest } from "../../src/manifest/project-manifest-validator.js";
 
-const schemaPath = resolve(
-  process.cwd(),
-  "schemas/project-manifest.schema.json",
-);
+const schemaPath = resolve(process.cwd(), "schemas/project-manifest.schema.json");
 
 async function loadSchema(): Promise<object> {
   const content = await readFile(schemaPath, "utf8");
@@ -56,9 +49,7 @@ describe("Project Manifest validator", () => {
       projectLifecycle: "invalid",
     };
 
-    expect(() =>
-      validateProjectManifest(manifest, schema),
-    ).toThrow(ProjectManifestValidationError);
+    expect(() => validateProjectManifest(manifest, schema)).toThrow(ProjectManifestValidationError);
   });
 
   it("should reject duplicate profiles", async () => {
@@ -70,16 +61,11 @@ describe("Project Manifest validator", () => {
         name: "my-application",
       },
       architecture: "modular-monolith",
-      profiles: [
-        "typescript/node",
-        "typescript/node",
-      ],
+      profiles: ["typescript/node", "typescript/node"],
       projectLifecycle: "greenfield",
     };
 
-    expect(() =>
-      validateProjectManifest(manifest, schema),
-    ).toThrow(ProjectManifestValidationError);
+    expect(() => validateProjectManifest(manifest, schema)).toThrow(ProjectManifestValidationError);
   });
 
   it("should reject unknown root properties", async () => {
@@ -96,8 +82,6 @@ describe("Project Manifest validator", () => {
       unknownProperty: true,
     };
 
-    expect(() =>
-      validateProjectManifest(manifest, schema),
-    ).toThrow(ProjectManifestValidationError);
+    expect(() => validateProjectManifest(manifest, schema)).toThrow(ProjectManifestValidationError);
   });
 });

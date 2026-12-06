@@ -1,0 +1,36 @@
+id: principle.ddd.ubiquitous-language
+kind: principle
+title: Ubiquitous Language
+version: 1.0.0
+status: active
+statement: >
+  The domain model and the codebase must use a shared language
+  derived from the domain and understood by domain experts
+  and developers.
+description: >
+  The same terminology should be used consistently in domain
+  conversations, documentation, models, and source code.
+  Technical abstractions should not introduce unnecessary
+  translations that obscure domain meaning.
+rationale: >
+  A shared language reduces ambiguity, improves communication,
+  and makes the domain model a more accurate representation
+  of the business.
+implications:
+  - Domain concepts should use names recognized by domain experts.
+  - Classes, methods, properties, and events should reflect domain terminology.
+  - Ambiguous or overloaded terms should be clarified with domain stakeholders.
+  - Changes in domain terminology should be reflected in the model and documentation.
+references: []
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - ubiquitous-language
+  - domain-model
+  - communication

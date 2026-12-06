@@ -2,41 +2,24 @@ import { readFile } from "node:fs/promises";
 
 import { parse } from "yaml";
 
-import type {
-  KnowledgeDocument,
-  KnowledgeDocumentKind,
-} from "../core/knowledge-document.js";
+import type { KnowledgeDocument, KnowledgeDocumentKind } from "../core/knowledge-document.js";
 
-import type {
-  KnowledgeDocumentLoader,
-} from "./contracts/knowledge-document-loader.js";
+import type { KnowledgeDocumentLoader } from "./contracts/knowledge-document-loader.js";
 
-import type {
-  RegisteredKnowledgeDocument,
-} from "./contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "./contracts/registered-document.js";
 
-import {
-  discoverKnowledgeDocuments,
-} from "./services/document-discovery.js";
+import { discoverKnowledgeDocuments } from "./services/document-discovery.js";
 
-import {
-  validateReferences,
-} from "./services/reference-validator.js";
+import { validateReferences } from "./services/reference-validator.js";
 
-import {
-  validateDependencyCycles,
-} from "./services/dependency-validator.js";
+import { validateDependencyCycles } from "./services/dependency-validator.js";
 
-import {
-  InMemoryKnowledgeRegistry,
-} from "./knowledge-registry.js";
+import { InMemoryKnowledgeRegistry } from "./knowledge-registry.js";
 
-import {
-  KnowledgeRegistryError,
-  type KnowledgeRegistryIssue,
-} from "./knowledge-registry-error.js";
+import { KnowledgeRegistryError, type KnowledgeRegistryIssue } from "./knowledge-registry-error.js";
 
 const DOCUMENT_KINDS = new Set<KnowledgeDocumentKind>([
+  "principle",
   "rule",
   "specification",
   "pattern",
@@ -51,23 +34,15 @@ export interface KnowledgeRegistryBuilderOptions {
   readonly loaders: readonly KnowledgeDocumentLoader[];
 }
 
-function isKnowledgeDocumentKind(
-  value: unknown,
-): value is KnowledgeDocumentKind {
-  return (
-    typeof value === "string" &&
-    DOCUMENT_KINDS.has(value as KnowledgeDocumentKind)
-  );
+function isKnowledgeDocumentKind(value: unknown): value is KnowledgeDocumentKind {
+  return typeof value === "string" && DOCUMENT_KINDS.has(value as KnowledgeDocumentKind);
 }
 
 function findDuplicateIds(
   documents: readonly RegisteredKnowledgeDocument[],
 ): readonly KnowledgeRegistryIssue[] {
   const issues: KnowledgeRegistryIssue[] = [];
-  const documentsById = new Map<
-    string,
-    RegisteredKnowledgeDocument
-  >();
+  const documentsById = new Map<string, RegisteredKnowledgeDocument>();
 
   for (const registeredDocument of documents) {
     const id = registeredDocument.document.id;
@@ -88,9 +63,7 @@ function findDuplicateIds(
   return issues;
 }
 
-async function readDocumentKind(
-  filePath: string,
-): Promise<KnowledgeDocumentKind> {
+async function readDocumentKind(filePath: string): Promise<KnowledgeDocumentKind> {
   const content = await readFile(filePath, "utf8");
   const parsed: unknown = parse(content);
 
@@ -109,14 +82,9 @@ async function readDocumentKind(
 export async function buildKnowledgeRegistry(
   options: KnowledgeRegistryBuilderOptions,
 ): Promise<InMemoryKnowledgeRegistry> {
-  const files = await discoverKnowledgeDocuments(
-    options.knowledgeDirectory,
-  );
+  const files = await discoverKnowledgeDocuments(options.knowledgeDirectory);
 
-  const loadersByKind = new Map<
-    KnowledgeDocumentKind,
-    KnowledgeDocumentLoader
-  >();
+  const loadersByKind = new Map<KnowledgeDocumentKind, KnowledgeDocumentLoader>();
 
   const issues: KnowledgeRegistryIssue[] = [];
 
@@ -145,17 +113,13 @@ export async function buildKnowledgeRegistry(
       const loader = loadersByKind.get(kind);
 
       if (loader === undefined) {
-        throw new Error(
-          `No loader registered for document kind "${kind}".`,
-        );
+        throw new Error(`No loader registered for document kind "${kind}".`);
       }
 
       const document: KnowledgeDocument = await loader.load(filePath);
 
       if (document.kind !== kind) {
-        throw new Error(
-          `Loader returned kind "${document.kind}" for a "${kind}" document.`,
-        );
+        throw new Error(`Loader returned kind "${document.kind}" for a "${kind}" document.`);
       }
 
       registeredDocuments.push({
@@ -163,8 +127,7 @@ export async function buildKnowledgeRegistry(
         sourcePath: filePath,
       });
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : "Unknown loading error";
+      const message = error instanceof Error ? error.message : "Unknown loading error";
 
       issues.push({
         sourcePath: filePath,
@@ -187,4 +150,3 @@ export async function buildKnowledgeRegistry(
 
   return new InMemoryKnowledgeRegistry(registeredDocuments);
 }
-

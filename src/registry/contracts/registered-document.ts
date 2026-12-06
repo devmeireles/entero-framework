@@ -4,4 +4,3 @@ export interface RegisteredKnowledgeDocument {
   readonly document: KnowledgeDocument;
   readonly sourcePath: string;
 }
-

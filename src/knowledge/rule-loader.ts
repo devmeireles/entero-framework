@@ -28,12 +28,9 @@ export async function loadRule(
     const content = await readFile(filePath, "utf8");
     document = parse(content);
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Unknown YAML parsing error";
+    const message = error instanceof Error ? error.message : "Unknown YAML parsing error";
 
-    throw new RuleLoadError(
-      `Unable to read or parse rule file "${filePath}": ${message}`,
-    );
+    throw new RuleLoadError(`Unable to read or parse rule file "${filePath}": ${message}`);
   }
 
   let schema: object;
@@ -43,20 +40,15 @@ export async function loadRule(
     schema = await readJsonSchema(schemaPath);
     commonSchema = await readJsonSchema(commonSchemaPath);
   } catch (error: unknown) {
-    const message =
-      error instanceof Error ? error.message : "Unknown schema loading error";
+    const message = error instanceof Error ? error.message : "Unknown schema loading error";
 
-    throw new RuleLoadError(
-      `Unable to load rule schemas: ${message}`,
-    );
+    throw new RuleLoadError(`Unable to load rule schemas: ${message}`);
   }
 
   const result = validateRule(document, schema, commonSchema);
 
   if (!result.valid || result.rule === undefined) {
-    throw new RuleLoadError(
-      `Invalid rule "${filePath}":\n${result.errors.join("\n")}`,
-    );
+    throw new RuleLoadError(`Invalid rule "${filePath}":\n${result.errors.join("\n")}`);
   }
 
   return result.rule;

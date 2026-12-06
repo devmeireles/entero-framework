@@ -1,14 +1,8 @@
-import type {
-  KnowledgeRegistry,
-} from "../registry/contracts/knowledge-registry.js";
+import type { KnowledgeRegistry } from "../registry/contracts/knowledge-registry.js";
 
-import type {
-  RegisteredKnowledgeDocument,
-} from "../registry/contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "../registry/contracts/registered-document.js";
 
-import type {
-  ResolutionContext,
-} from "./contracts/resolution-context.js";
+import type { ResolutionContext } from "./contracts/resolution-context.js";
 
 import type {
   ApplicabilityDimension,
@@ -17,13 +11,9 @@ import type {
   ResolvedKnowledgeDocument,
 } from "./contracts/resolution-result.js";
 
-import {
-  KnowledgeResolutionError,
-} from "./knowledge-resolution-error.js";
+import { KnowledgeResolutionError } from "./knowledge-resolution-error.js";
 
-import {
-  matchApplicability,
-} from "./services/applicability-matcher.js";
+import { matchApplicability } from "./services/applicability-matcher.js";
 
 interface MutableResolvedDocument {
   readonly registeredDocument: RegisteredKnowledgeDocument;
@@ -37,13 +27,8 @@ export class KnowledgeResolver {
     this.registry = registry;
   }
 
-  public resolve(
-    context: ResolutionContext,
-  ): ResolutionResult {
-    const resolvedDocuments = new Map<
-      string,
-      MutableResolvedDocument
-    >();
+  public resolve(context: ResolutionContext): ResolutionResult {
+    const resolvedDocuments = new Map<string, MutableResolvedDocument>();
 
     const expandedDependencies = new Set<string>();
     const visitingDependencies = new Set<string>();
@@ -65,38 +50,28 @@ export class KnowledgeResolver {
         resolvedDocuments.set(documentId, resolvedDocument);
       }
 
-      const duplicateReason = resolvedDocument.reasons.some(
-        (existingReason) => {
-          if (existingReason.type !== reason.type) {
-            return false;
-          }
-
-          if (
-            existingReason.type === "applicability" &&
-            reason.type === "applicability"
-          ) {
-            return true;
-          }
-
-          if (
-            existingReason.type === "dependency" &&
-            reason.type === "dependency"
-          ) {
-            return existingReason.requiredBy === reason.requiredBy;
-          }
-
+      const duplicateReason = resolvedDocument.reasons.some((existingReason) => {
+        if (existingReason.type !== reason.type) {
           return false;
-        },
-      );
+        }
+
+        if (existingReason.type === "applicability" && reason.type === "applicability") {
+          return true;
+        }
+
+        if (existingReason.type === "dependency" && reason.type === "dependency") {
+          return existingReason.requiredBy === reason.requiredBy;
+        }
+
+        return false;
+      });
 
       if (!duplicateReason) {
         resolvedDocument.reasons.push(reason);
       }
     };
 
-    const expandDependencies = (
-      documentId: string,
-    ): void => {
+    const expandDependencies = (documentId: string): void => {
       if (visitingDependencies.has(documentId)) {
         throw new KnowledgeResolutionError(
           `Circular dependency detected while resolving "${documentId}".`,
@@ -143,17 +118,13 @@ export class KnowledgeResolver {
     };
 
     for (const registeredDocument of this.registry.list()) {
-      const match = matchApplicability(
-        registeredDocument.document.applicability,
-        context,
-      );
+      const match = matchApplicability(registeredDocument.document.applicability, context);
 
       if (match === undefined) {
         continue;
       }
 
-      const matchedDimensions: readonly ApplicabilityDimension[] =
-        match.matchedDimensions;
+      const matchedDimensions: readonly ApplicabilityDimension[] = match.matchedDimensions;
 
       addReason(registeredDocument, {
         type: "applicability",
@@ -166,9 +137,7 @@ export class KnowledgeResolver {
     const documents: ResolvedKnowledgeDocument[] = [];
 
     for (const registeredDocument of this.registry.list()) {
-      const resolvedDocument = resolvedDocuments.get(
-        registeredDocument.document.id,
-      );
+      const resolvedDocument = resolvedDocuments.get(registeredDocument.document.id);
 
       if (resolvedDocument === undefined) {
         continue;

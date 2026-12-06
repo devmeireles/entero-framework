@@ -2,18 +2,14 @@ import { readFile } from "node:fs/promises";
 
 import { parse } from "yaml";
 
-import type {
-  ProjectManifest,
-} from "./project-manifest.js";
+import type { ProjectManifest } from "./project-manifest.js";
 
 import {
   ProjectManifestLoadError,
   ProjectManifestValidationError,
 } from "./project-manifest-error.js";
 
-import {
-  validateProjectManifest,
-} from "./project-manifest-validator.js";
+import { validateProjectManifest } from "./project-manifest-validator.js";
 
 export async function loadProjectManifest(
   manifestPath: string,
@@ -60,11 +56,7 @@ export async function loadProjectManifest(
   try {
     const parsedSchema: unknown = JSON.parse(schemaContent);
 
-    if (
-      parsedSchema === null ||
-      typeof parsedSchema !== "object" ||
-      Array.isArray(parsedSchema)
-    ) {
+    if (parsedSchema === null || typeof parsedSchema !== "object" || Array.isArray(parsedSchema)) {
       throw new Error("Schema must be a JSON object.");
     }
 

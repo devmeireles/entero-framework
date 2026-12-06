@@ -5,13 +5,7 @@
   "description": "Project configuration consumed by the Entero Framework.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "manifestVersion",
-    "project",
-    "architecture",
-    "profiles",
-    "projectLifecycle"
-  ],
+  "required": ["manifestVersion", "project", "architecture", "profiles", "projectLifecycle"],
   "properties": {
     "manifestVersion": {
       "type": "integer",
@@ -20,9 +14,7 @@
     "project": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "name"
-      ],
+      "required": ["name"],
       "properties": {
         "name": {
           "type": "string",
@@ -47,10 +39,7 @@
     },
     "projectLifecycle": {
       "type": "string",
-      "enum": [
-        "greenfield",
-        "brownfield"
-      ]
+      "enum": ["greenfield", "brownfield"]
     }
   }
 }

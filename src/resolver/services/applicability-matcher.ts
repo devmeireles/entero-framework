@@ -1,14 +1,8 @@
-import type {
-  KnowledgeDocumentApplicability,
-} from "../../core/knowledge-document.js";
+import type { KnowledgeDocumentApplicability } from "../../core/knowledge-document.js";
 
-import type {
-  ApplicabilityDimension,
-} from "../contracts/resolution-result.js";
+import type { ApplicabilityDimension } from "../contracts/resolution-result.js";
 
-import type {
-  ResolutionContext,
-} from "../contracts/resolution-context.js";
+import type { ResolutionContext } from "../contracts/resolution-context.js";
 
 export interface ApplicabilityMatch {
   readonly matchedDimensions: readonly ApplicabilityDimension[];
@@ -33,9 +27,7 @@ export function matchApplicability(
   const profiles = applicability.profiles ?? [];
 
   if (profiles.length > 0) {
-    const hasMatchingProfile = profiles.some((profile) =>
-      context.profiles.includes(profile),
-    );
+    const hasMatchingProfile = profiles.some((profile) => context.profiles.includes(profile));
 
     if (!hasMatchingProfile) {
       return undefined;
@@ -44,13 +36,10 @@ export function matchApplicability(
     matchedDimensions.push("profile");
   }
 
-  const projectLifecycles =
-    applicability.projectLifecycle ?? [];
+  const projectLifecycles = applicability.projectLifecycle ?? [];
 
   if (projectLifecycles.length > 0) {
-    if (
-      !projectLifecycles.includes(context.projectLifecycle)
-    ) {
+    if (!projectLifecycles.includes(context.projectLifecycle)) {
       return undefined;
     }
 

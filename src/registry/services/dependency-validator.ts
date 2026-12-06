@@ -1,10 +1,6 @@
-import type {
-  RegisteredKnowledgeDocument,
-} from "../contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "../contracts/registered-document.js";
 
-import type {
-  KnowledgeRegistryIssue,
-} from "../knowledge-registry-error.js";
+import type { KnowledgeRegistryIssue } from "../knowledge-registry-error.js";
 
 export function validateDependencyCycles(
   documents: readonly RegisteredKnowledgeDocument[],
@@ -12,10 +8,7 @@ export function validateDependencyCycles(
   const issues: KnowledgeRegistryIssue[] = [];
 
   const documentsById = new Map(
-    documents.map((registeredDocument) => [
-      registeredDocument.document.id,
-      registeredDocument,
-    ]),
+    documents.map((registeredDocument) => [registeredDocument.document.id, registeredDocument]),
   );
 
   const dependencies = new Map<string, readonly string[]>();
@@ -78,4 +71,3 @@ export function validateDependencyCycles(
 
   return issues;
 }
-

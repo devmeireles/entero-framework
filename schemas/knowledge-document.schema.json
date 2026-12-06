@@ -15,12 +15,7 @@
         },
         "relationship": {
           "type": "string",
-          "enum": [
-            "depends-on",
-            "related-to",
-            "supersedes",
-            "implements"
-          ]
+          "enum": ["depends-on", "related-to", "supersedes", "implements"]
         }
       }
     },

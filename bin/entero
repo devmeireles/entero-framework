@@ -10,4 +10,4 @@ if [[ ! -d "$ROOT/node_modules" ]]; then
   exit 1
 fi
 
-exec pnpm --dir "$ROOT" exec tsx "$ROOT/src/cli/index.ts" "$@"
+exec "$ROOT/node_modules/.bin/tsx" "$ROOT/src/cli/index.ts" "$@"

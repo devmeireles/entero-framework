@@ -1,6 +1,4 @@
-import type {
-  KnowledgeDocument,
-} from "../core/knowledge-document.js";
+import type { KnowledgeDocument } from "../core/knowledge-document.js";
 
 export type RuleClassification = "MUST" | "SHOULD" | "MAY";
 

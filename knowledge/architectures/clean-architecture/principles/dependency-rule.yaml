@@ -1,0 +1,36 @@
+id: principle.clean-architecture.dependency-rule
+kind: principle
+title: Dependency Rule
+version: 1.0.0
+status: active
+statement: >
+  Source code dependencies must point inward, toward higher-level
+  policies and domain rules, and must never point toward
+  lower-level implementation details.
+description: >
+  Inner architectural layers must remain independent of outer
+  layers. Domain and application policies should not depend on
+  frameworks, databases, user interfaces, or infrastructure
+  implementations.
+rationale: >
+  The dependency rule protects business policies from technical
+  changes and allows infrastructure details to be replaced
+  without changing the core application behavior.
+implications:
+  - Domain code must not import application or infrastructure implementations.
+  - Application code must depend on abstractions rather than concrete infrastructure adapters.
+  - Infrastructure implementations may depend on inner-layer contracts.
+  - Framework-specific code must remain outside the domain model.
+references: []
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - clean-architecture
+  - dependency-rule
+  - dependency-inversion
+  - separation-of-concerns

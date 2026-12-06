@@ -1,0 +1,141 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+
+import { parse } from "yaml";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { initializeProject, runCli } from "../../src/cli/cli.js";
+
+const temporaryDirectories: string[] = [];
+
+async function createTemporaryDirectory(): Promise<string> {
+  const directory = await mkdtemp(resolve(tmpdir(), "entero-cli-"));
+  temporaryDirectories.push(directory);
+  return directory;
+}
+
+afterEach(async () => {
+  vi.restoreAllMocks();
+
+  await Promise.all(
+    temporaryDirectories.splice(0).map((directory) =>
+      rm(directory, {
+        recursive: true,
+        force: true,
+      }),
+    ),
+  );
+});
+
+describe("Entero CLI initialization", () => {
+  it("creates a valid default Project Manifest", async () => {
+    const directory = await createTemporaryDirectory();
+
+    await initializeProject([], directory);
+
+    const manifestPath = resolve(directory, ".entero", "manifest.yaml");
+    const manifestContent = await readFile(manifestPath, "utf8");
+    const manifest: unknown = parse(manifestContent);
+
+    expect(manifest).toEqual({
+      manifestVersion: 1,
+      project: {
+        name: directory.split("/").at(-1),
+      },
+      architecture: "modular-monolith",
+      profiles: [],
+      projectLifecycle: "greenfield",
+    });
+  });
+
+  it("accepts explicit initialization options", async () => {
+    const directory = await createTemporaryDirectory();
+
+    await initializeProject(
+      [
+        "--name",
+        "billing-service",
+        "--architecture",
+        "modular-monolith",
+        "--profile",
+        "typescript/node",
+        "--profile",
+        "typescript/next",
+        "--lifecycle",
+        "brownfield",
+      ],
+      directory,
+    );
+
+    const manifestContent = await readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8");
+
+    expect(parse(manifestContent)).toMatchObject({
+      project: {
+        name: "billing-service",
+      },
+      profiles: ["typescript/node", "typescript/next"],
+      projectLifecycle: "brownfield",
+    });
+  });
+
+  it("does not overwrite an existing Manifest", async () => {
+    const directory = await createTemporaryDirectory();
+
+    await initializeProject([], directory);
+
+    await expect(initializeProject(["--name", "replacement"], directory)).rejects.toThrow(
+      "already exists",
+    );
+
+    const manifestContent = await readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8");
+
+    expect(parse(manifestContent)).toMatchObject({
+      project: {
+        name: directory.split("/").at(-1),
+      },
+    });
+  });
+
+  it("rejects invalid profile values", async () => {
+    const directory = await createTemporaryDirectory();
+
+    await expect(initializeProject(["--profile", "TypeScript"], directory)).rejects.toThrow(
+      'Invalid profile "TypeScript"',
+    );
+  });
+
+  it("rejects duplicate profiles", async () => {
+    const directory = await createTemporaryDirectory();
+
+    await expect(
+      initializeProject(
+        ["--profile", "typescript/node", "--profile", "typescript/node"],
+        directory,
+      ),
+    ).rejects.toThrow("Duplicate profiles");
+  });
+});
+
+describe("Entero CLI command dispatch", () => {
+  it("shows help when no command is provided", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await expect(runCli([])).resolves.toBe(0);
+    expect(log).toHaveBeenCalled();
+  });
+
+  it("returns a non-zero exit code for an unknown command", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["unknown-command"])).resolves.toBe(1);
+    expect(error).toHaveBeenCalled();
+  });
+
+  it("returns a non-zero exit code when generate is not implemented", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["generate"])).resolves.toBe(1);
+    expect(error).toHaveBeenCalled();
+  });
+});

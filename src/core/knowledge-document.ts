@@ -1,4 +1,5 @@
 export type KnowledgeDocumentKind =
+  | "principle"
   | "rule"
   | "specification"
   | "pattern"
@@ -7,16 +8,10 @@ export type KnowledgeDocumentKind =
   | "workflow"
   | "technology-profile";
 
-export type KnowledgeDocumentStatus =
-  | "draft"
-  | "active"
-  | "deprecated";
+export type KnowledgeDocumentStatus = "draft" | "active" | "deprecated";
 
 export type KnowledgeReferenceRelationship =
-  | "depends-on"
-  | "related-to"
-  | "supersedes"
-  | "implements";
+  "depends-on" | "related-to" | "supersedes" | "implements";
 
 export interface KnowledgeReference {
   readonly id: string;
@@ -26,10 +21,7 @@ export interface KnowledgeReference {
 export interface KnowledgeDocumentApplicability {
   readonly architectures?: readonly string[];
   readonly profiles?: readonly string[];
-  readonly projectLifecycle?: readonly (
-    | "greenfield"
-    | "brownfield"
-  )[];
+  readonly projectLifecycle?: readonly ("greenfield" | "brownfield")[];
 }
 
 export interface KnowledgeDocument {

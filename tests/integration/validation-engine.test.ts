@@ -1,36 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  ProjectManifest,
-} from "../../src/manifest/project-manifest.js";
+import type { ProjectManifest } from "../../src/manifest/project-manifest.js";
 
-import {
-  InMemoryKnowledgeRegistry,
-} from "../../src/registry/knowledge-registry.js";
+import { InMemoryKnowledgeRegistry } from "../../src/registry/knowledge-registry.js";
 
-import type {
-  RegisteredKnowledgeDocument,
-} from "../../src/registry/contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "../../src/registry/contracts/registered-document.js";
 
-import type {
-  ResolutionContext,
-} from "../../src/resolver/contracts/resolution-context.js";
+import type { ResolutionContext } from "../../src/resolver/contracts/resolution-context.js";
 
-import {
-  KnowledgeResolver,
-} from "../../src/resolver/knowledge-resolver.js";
+import { KnowledgeResolver } from "../../src/resolver/knowledge-resolver.js";
 
-import {
-  ValidationEngine,
-} from "../../src/validator/validation-engine.js";
+import { ValidationEngine } from "../../src/validator/validation-engine.js";
 
-import type {
-  ValidationContext,
-} from "../../src/validator/contracts/validation-context.js";
+import type { ValidationContext } from "../../src/validator/contracts/validation-context.js";
 
-import type {
-  KnowledgeDocument,
-} from "../../src/core/knowledge-document.js";
+import type { KnowledgeDocument } from "../../src/core/knowledge-document.js";
 
 function createDocument(
   id: string,
@@ -74,9 +58,7 @@ function createContext(): ValidationContext {
     projectLifecycle: manifest.projectLifecycle,
   };
 
-  const registry = new InMemoryKnowledgeRegistry([
-    createDocument("rule.domain.first"),
-  ]);
+  const registry = new InMemoryKnowledgeRegistry([createDocument("rule.domain.first")]);
 
   const resolver = new KnowledgeResolver(registry);
 
@@ -127,15 +109,12 @@ describe("Validation Engine integration", () => {
 
     const context = createContext();
 
-    const document = createDocument(
-      "rule.domain.dependent",
-      [
-        {
-          id: dependencyId,
-          relationship: "depends-on",
-        },
-      ],
-    );
+    const document = createDocument("rule.domain.dependent", [
+      {
+        id: dependencyId,
+        relationship: "depends-on",
+      },
+    ]);
 
     const inconsistentContext: ValidationContext = {
       ...context,

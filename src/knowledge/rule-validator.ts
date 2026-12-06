@@ -25,12 +25,10 @@ export function validateRule(
   const valid = validate(document);
 
   if (!valid) {
-    const errors = (validate.errors ?? []).map(
-      (error: ErrorObject): string => {
-        const location = error.instancePath || "/";
-        return `${location} ${error.message ?? "is invalid"}`;
-      },
-    );
+    const errors = (validate.errors ?? []).map((error: ErrorObject): string => {
+      const location = error.instancePath || "/";
+      return `${location} ${error.message ?? "is invalid"}`;
+    });
 
     return {
       valid: false,

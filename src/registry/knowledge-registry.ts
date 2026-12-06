@@ -1,31 +1,16 @@
-import type {
-  KnowledgeDocument,
-  KnowledgeDocumentKind,
-} from "../core/knowledge-document.js";
+import type { KnowledgeDocument, KnowledgeDocumentKind } from "../core/knowledge-document.js";
 
-import type {
-  KnowledgeRegistry,
-} from "./contracts/knowledge-registry.js";
+import type { KnowledgeRegistry } from "./contracts/knowledge-registry.js";
 
-import type {
-  RegisteredKnowledgeDocument,
-} from "./contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "./contracts/registered-document.js";
 
 export class InMemoryKnowledgeRegistry implements KnowledgeRegistry {
-  private readonly documentsById: ReadonlyMap<
-    string,
-    RegisteredKnowledgeDocument
-  >;
+  private readonly documentsById: ReadonlyMap<string, RegisteredKnowledgeDocument>;
 
   private readonly documents: readonly RegisteredKnowledgeDocument[];
 
-  public constructor(
-    documents: readonly RegisteredKnowledgeDocument[],
-  ) {
-    const documentsById = new Map<
-      string,
-      RegisteredKnowledgeDocument
-    >();
+  public constructor(documents: readonly RegisteredKnowledgeDocument[]) {
+    const documentsById = new Map<string, RegisteredKnowledgeDocument>();
 
     for (const registeredDocument of documents) {
       documentsById.set(
@@ -41,19 +26,12 @@ export class InMemoryKnowledgeRegistry implements KnowledgeRegistry {
     this.documents = Object.freeze([...documentsById.values()]);
   }
 
-  public get(
-    id: string,
-  ): RegisteredKnowledgeDocument | undefined {
+  public get(id: string): RegisteredKnowledgeDocument | undefined {
     return this.documentsById.get(id);
   }
 
-  public getByKind(
-    kind: KnowledgeDocumentKind,
-  ): readonly RegisteredKnowledgeDocument[] {
-    return this.documents.filter(
-      (registeredDocument) =>
-        registeredDocument.document.kind === kind,
-    );
+  public getByKind(kind: KnowledgeDocumentKind): readonly RegisteredKnowledgeDocument[] {
+    return this.documents.filter((registeredDocument) => registeredDocument.document.kind === kind);
   }
 
   public list(): readonly RegisteredKnowledgeDocument[] {
@@ -64,4 +42,3 @@ export class InMemoryKnowledgeRegistry implements KnowledgeRegistry {
     return this.documentsById.has(id);
   }
 }
-

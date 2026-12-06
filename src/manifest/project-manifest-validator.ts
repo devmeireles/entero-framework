@@ -1,17 +1,10 @@
 import AjvModule from "ajv";
 
-import type {
-  ProjectManifest,
-} from "./project-manifest.js";
+import type { ProjectManifest } from "./project-manifest.js";
 
-import {
-  ProjectManifestValidationError,
-} from "./project-manifest-error.js";
+import { ProjectManifestValidationError } from "./project-manifest-error.js";
 
-export function validateProjectManifest(
-  value: unknown,
-  schema: object,
-): ProjectManifest {
+export function validateProjectManifest(value: unknown, schema: object): ProjectManifest {
   const ajv = new AjvModule.default({
     allErrors: true,
     strict: true,

@@ -1,29 +1,16 @@
-
 import { describe, expect, it } from "vitest";
 
-import type {
-  KnowledgeDocument,
-} from "../../src/core/knowledge-document.js";
+import type { KnowledgeDocument } from "../../src/core/knowledge-document.js";
 
-import {
-  InMemoryKnowledgeRegistry,
-} from "../../src/registry/knowledge-registry.js";
+import { InMemoryKnowledgeRegistry } from "../../src/registry/knowledge-registry.js";
 
-import type {
-  RegisteredKnowledgeDocument,
-} from "../../src/registry/contracts/registered-document.js";
+import type { RegisteredKnowledgeDocument } from "../../src/registry/contracts/registered-document.js";
 
-import {
-  KnowledgeResolver,
-} from "../../src/resolver/knowledge-resolver.js";
+import { KnowledgeResolver } from "../../src/resolver/knowledge-resolver.js";
 
-import type {
-  ResolutionContext,
-} from "../../src/resolver/contracts/resolution-context.js";
+import type { ResolutionContext } from "../../src/resolver/contracts/resolution-context.js";
 
-function createRegisteredDocument(
-  document: KnowledgeDocument,
-): RegisteredKnowledgeDocument {
+function createRegisteredDocument(document: KnowledgeDocument): RegisteredKnowledgeDocument {
   return {
     document,
     sourcePath: `${document.id}.yaml`,
@@ -74,9 +61,7 @@ describe("Knowledge Resolver integration", () => {
     const result = resolver.resolve(context);
 
     expect(result.documents).toHaveLength(1);
-    expect(result.documents[0]?.document.id).toBe(
-      "rule.domain.applicable",
-    );
+    expect(result.documents[0]?.document.id).toBe("rule.domain.applicable");
 
     expect(result.documents[0]?.reasons).toEqual([
       {
@@ -87,12 +72,9 @@ describe("Knowledge Resolver integration", () => {
   });
 
   it("should include dependencies even when they do not match applicability", () => {
-    const dependency = createDocument(
-      "rule.domain.dependency",
-      {
-        architectures: ["microservices"],
-      },
-    );
+    const dependency = createDocument("rule.domain.dependency", {
+      architectures: ["microservices"],
+    });
 
     const dependent = createDocument(
       "rule.domain.dependent",
@@ -126,40 +108,27 @@ describe("Knowledge Resolver integration", () => {
       requiredBy: dependent.id,
     });
 
-    expect(
-      resolvedDependency?.reasons.some(
-        (reason) => reason.type === "applicability",
-      ),
-    ).toBe(false);
+    expect(resolvedDependency?.reasons.some((reason) => reason.type === "applicability")).toBe(
+      false,
+    );
   });
 
   it("should include transitive dependencies", () => {
-    const third = createDocument(
-      "rule.domain.third",
-      {},
-    );
+    const third = createDocument("rule.domain.third", {});
 
-    const second = createDocument(
-      "rule.domain.second",
-      {},
-      [
-        {
-          id: third.id,
-          relationship: "depends-on",
-        },
-      ],
-    );
+    const second = createDocument("rule.domain.second", {}, [
+      {
+        id: third.id,
+        relationship: "depends-on",
+      },
+    ]);
 
-    const first = createDocument(
-      "rule.domain.first",
-      {},
-      [
-        {
-          id: second.id,
-          relationship: "depends-on",
-        },
-      ],
-    );
+    const first = createDocument("rule.domain.first", {}, [
+      {
+        id: second.id,
+        relationship: "depends-on",
+      },
+    ]);
 
     const registry = new InMemoryKnowledgeRegistry([
       createRegisteredDocument(first),
@@ -174,34 +143,23 @@ describe("Knowledge Resolver integration", () => {
   });
 
   it("should not duplicate documents required by multiple dependencies", () => {
-    const shared = createDocument(
-      "rule.domain.shared",
+    const shared = createDocument("rule.domain.shared", {
+      architectures: ["microservices"],
+    });
+
+    const first = createDocument("rule.domain.first", {}, [
       {
-        architectures: ["microservices"],
+        id: shared.id,
+        relationship: "depends-on",
       },
-    );
+    ]);
 
-    const first = createDocument(
-      "rule.domain.first",
-      {},
-      [
-        {
-          id: shared.id,
-          relationship: "depends-on",
-        },
-      ],
-    );
-
-    const second = createDocument(
-      "rule.domain.second",
-      {},
-      [
-        {
-          id: shared.id,
-          relationship: "depends-on",
-        },
-      ],
-    );
+    const second = createDocument("rule.domain.second", {}, [
+      {
+        id: shared.id,
+        relationship: "depends-on",
+      },
+    ]);
 
     const registry = new InMemoryKnowledgeRegistry([
       createRegisteredDocument(first),
@@ -214,9 +172,7 @@ describe("Knowledge Resolver integration", () => {
 
     expect(result.documents).toHaveLength(3);
 
-    const resolvedShared = result.documents.find(
-      (document) => document.document.id === shared.id,
-    );
+    const resolvedShared = result.documents.find((document) => document.document.id === shared.id);
 
     expect(resolvedShared?.reasons).toHaveLength(2);
 
