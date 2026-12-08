@@ -1,0 +1,16 @@
+id: anti-pattern.ddd.invalid
+kind: anti-pattern
+title: Invalid Anti-pattern
+version: 1.0.0
+status: active
+description: Invalid fixture.
+symptoms: []
+causes:
+  - Cause.
+consequences:
+  - Consequence.
+recommendedAlternatives:
+  - Alternative.
+references: []
+applicability: {}
+tags: []

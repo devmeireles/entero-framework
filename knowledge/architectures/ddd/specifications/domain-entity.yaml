@@ -1,0 +1,48 @@
+id: specification.ddd.domain-entity
+kind: specification
+title: Domain Entity Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the structural and behavioral requirements for domain entities
+  in Domain-Driven Design applications.
+
+requirements:
+  - Domain entities must have a stable identity that distinguishes them from other entities.
+  - Entity identity must remain stable throughout the entity lifecycle.
+  - Domain entities must encapsulate state and expose behavior through meaningful domain operations.
+  - State transitions must preserve the invariants enforced by the entity.
+  - Entity equality must be based on identity rather than the equality of all attributes.
+  - Domain entities must not depend on infrastructure, persistence frameworks, or delivery mechanisms.
+
+acceptanceCriteria:
+  - Two entities with the same identity are considered equal regardless of differences in non-identity attributes.
+  - Two entities with different identities are considered different even when all other attributes are equal.
+  - Invalid state transitions are rejected.
+  - Entity invariants cannot be bypassed through public state mutation.
+  - The entity can be instantiated and tested without infrastructure dependencies.
+
+references:
+  - id: principle.ddd.domain-model-centrality
+    relationship: implements
+  - id: principle.ddd.ubiquitous-language
+    relationship: related-to
+  - id: rule.ddd.domain-invariants
+    relationship: depends-on
+  - id: rule.domain.no-framework-dependencies
+    relationship: depends-on
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - domain
+  - entity
+  - modeling

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   loadSpecification,
-  SpecificationLoadError,
+  type SpecificationLoadError,
 } from "../../src/knowledge/specification-loader.js";
 
 const projectRoot = process.cwd();

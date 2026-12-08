@@ -1,0 +1,57 @@
+id: specification.ddd.repository-contract
+kind: specification
+title: Repository Contract Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the structural and behavioral requirements for repository
+  contracts in Domain-Driven Design applications.
+
+requirements:
+  - Repository contracts must represent domain-oriented collection-like access to aggregates.
+  - Repository contracts must be defined according to domain and application requirements rather than persistence technology.
+  - Repository contracts must expose aggregate roots as the primary consistency boundary.
+  - Repository contracts must provide operations expressed in the ubiquitous language when appropriate.
+  - Repository contracts must not expose database-specific queries, ORM types, persistence models, or infrastructure details.
+  - Repository contracts must define explicit behavior for missing entities and persistence failures.
+  - Repository implementations must remain outside the domain layer.
+  - Repository contracts must avoid exposing generic CRUD operations that do not represent meaningful application or domain requirements.
+  - Repository operations must preserve aggregate invariants and consistency boundaries.
+
+acceptanceCriteria:
+  - Repository contracts can be understood without knowledge of the underlying persistence technology.
+  - Domain and application code depend on repository abstractions rather than concrete infrastructure implementations.
+  - Repository methods use domain concepts and types instead of persistence-specific representations.
+  - Repository contracts do not expose ORM entities, database sessions, SQL statements, or query builders.
+  - Missing entity behavior is explicit in repository operation contracts.
+  - Repository implementations can be replaced without changing domain behavior.
+  - Repository contracts can be tested using in-memory or test implementations.
+  - Repository operations do not allow external callers to bypass aggregate consistency boundaries.
+
+references:
+  - id: principle.clean-architecture.dependency-rule
+    relationship: implements
+  - id: principle.ddd.domain-model-centrality
+    relationship: related-to
+  - id: rule.clean.dependency-inversion
+    relationship: depends-on
+  - id: rule.domain.no-framework-dependencies
+    relationship: depends-on
+  - id: specification.ddd.aggregate
+    relationship: depends-on
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - clean-architecture
+  - repository
+  - persistence
+  - dependency-inversion

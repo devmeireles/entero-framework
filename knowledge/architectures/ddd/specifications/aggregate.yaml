@@ -1,0 +1,56 @@
+id: specification.ddd.aggregate
+kind: specification
+title: Aggregate Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the structural and behavioral requirements for aggregates
+  in Domain-Driven Design applications.
+
+requirements:
+  - An aggregate must represent a consistency boundary within the domain model.
+  - Every aggregate must have exactly one aggregate root responsible for protecting its invariants.
+  - External objects must reference an aggregate through its aggregate root identity rather than directly referencing internal entities.
+  - The aggregate root must control state transitions that affect aggregate invariants.
+  - Aggregate invariants must remain valid after every successful state transition.
+  - Aggregate boundaries must be designed around domain consistency requirements rather than database table relationships.
+  - Transactions must not modify multiple aggregates unless an explicit consistency requirement justifies that boundary.
+  - Cross-aggregate coordination should use domain events or application-level orchestration when immediate consistency is not required.
+  - Aggregates must not depend on infrastructure, persistence frameworks, or delivery mechanisms.
+
+acceptanceCriteria:
+  - Every aggregate has one clearly identifiable root.
+  - External domain operations cannot bypass the aggregate root to mutate internal entities.
+  - Invalid aggregate state transitions are rejected.
+  - Successful operations preserve all aggregate invariants.
+  - Aggregate boundaries can be explained through explicit domain consistency requirements.
+  - Persistence concerns do not determine the aggregate's domain responsibilities.
+  - Aggregate behavior can be tested without infrastructure dependencies.
+
+references:
+  - id: principle.ddd.domain-model-centrality
+    relationship: implements
+  - id: principle.ddd.bounded-contexts
+    relationship: related-to
+  - id: rule.ddd.domain-invariants
+    relationship: depends-on
+  - id: specification.ddd.domain-entity
+    relationship: depends-on
+  - id: specification.ddd.value-object
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - domain
+  - aggregate
+  - aggregate-root
+  - consistency

@@ -1,0 +1,48 @@
+id: anti-pattern.ddd.anemic-domain-model
+kind: anti-pattern
+title: Anemic Domain Model
+version: 1.0.0
+status: active
+
+description: >
+  A domain model in which entities primarily expose data while business
+  behavior and invariant enforcement are implemented in external services.
+
+symptoms:
+  - Domain entities expose public setters for most properties.
+  - Application services contain most business decisions.
+  - State transitions are implemented as procedural operations outside entities.
+  - Domain objects provide little meaningful behavior.
+
+causes:
+  - Treating domain objects as data transfer structures.
+  - Modeling persistence entities instead of domain concepts.
+  - Moving business behavior into services without considering domain ownership.
+
+consequences:
+  - Business invariants become scattered across application services.
+  - Domain behavior becomes harder to discover and maintain.
+  - Changes to business rules require modifications across multiple components.
+  - The domain model provides limited protection against invalid state transitions.
+
+recommendedAlternatives:
+  - Model entities around domain identity, behavior, and invariants.
+  - Encapsulate state transitions within domain objects.
+  - Use value objects to represent concepts with value-based identity.
+  - Introduce domain services only for behavior that does not naturally belong to an entity or value object.
+
+references: []
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - anemic-domain-model
+  - domain-model
+  - modeling

@@ -1,0 +1,47 @@
+id: pattern.ddd.aggregate-root
+kind: pattern
+title: Aggregate Root Pattern
+version: 1.0.0
+status: active
+
+intent: >
+  Provide a single entry point for enforcing consistency within an aggregate.
+
+context: >
+  A domain model contains multiple related entities and value objects
+  that must maintain consistency as a unit.
+
+problem: >
+  Direct access to internal entities can allow state changes that bypass
+  aggregate invariants.
+
+solution: >
+  Designate one entity as the aggregate root. External objects interact
+  with the aggregate through this root, which protects its invariants.
+
+consequences:
+  - Aggregate invariants are enforced through a single consistency boundary.
+  - Internal entities can evolve without exposing their implementation.
+  - Large aggregates may introduce unnecessary contention and complexity.
+
+implementationGuidance:
+  - Identify the consistency boundary from domain invariants rather than database relationships.
+  - Expose behavior through the aggregate root instead of exposing internal entities.
+  - Reference other aggregates by identity.
+  - Keep aggregate boundaries as small as practical.
+
+references: []
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - aggregate
+  - aggregate-root
+  - domain-model

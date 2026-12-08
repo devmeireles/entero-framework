@@ -1,0 +1,62 @@
+id: specification.ddd.anti-corruption-layer
+kind: specification
+title: Anti-Corruption Layer Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the requirements for isolating a Bounded Context's domain model
+  from external models, contracts, and integration semantics.
+
+requirements:
+  - An Anti-Corruption Layer must protect the local domain model from external models that do not align with its ubiquitous language or domain concepts.
+  - Translation between external representations and local domain concepts must occur at an explicit boundary.
+  - External models and transport-specific representations must not leak into the local domain model.
+  - Translation logic must preserve the meaning and invariants of the local domain.
+  - The Anti-Corruption Layer must translate external concepts into local domain concepts rather than merely rename external fields.
+  - The local domain model must not depend on external service contracts, SDKs, or infrastructure-specific types.
+  - Failures to interpret or translate external information must be represented explicitly.
+  - Translation responsibilities must remain separate from core domain behavior.
+  - The Anti-Corruption Layer must not become a place for unrelated application orchestration or domain logic.
+  - Translation rules must be testable independently from external systems and transport mechanisms.
+  - Changes to external contracts must be evaluated for their impact on the translation boundary and local domain.
+  - The need for an Anti-Corruption Layer must be justified by actual model incompatibility or dependency risk.
+
+acceptanceCriteria:
+  - External concepts are translated at an explicit integration boundary.
+  - Local domain entities and value objects do not expose external model types.
+  - Translation preserves local domain semantics and invariants.
+  - Invalid or untranslatable external information produces explicit outcomes.
+  - Translation logic can be tested without connecting to the external system.
+  - External contract changes can be isolated from the local domain model.
+  - The layer contains no unrelated application workflows or domain responsibilities.
+  - The implementation has a documented justification for the translation boundary.
+
+references:
+  - id: specification.ddd.context-mapping
+    relationship: depends-on
+  - id: principle.ddd.bounded-contexts
+    relationship: implements
+  - id: principle.ddd.domain-model-centrality
+    relationship: implements
+  - id: principle.ddd.ubiquitous-language
+    relationship: related-to
+  - id: rule.domain.no-framework-dependencies
+    relationship: depends-on
+  - id: specification.ddd.repository-contract
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - anti-corruption-layer
+  - acl
+  - integration
+  - model-isolation

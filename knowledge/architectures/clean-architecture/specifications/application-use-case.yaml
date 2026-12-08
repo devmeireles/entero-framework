@@ -1,0 +1,60 @@
+id: specification.clean.application-use-case
+kind: specification
+title: Application Use Case Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the structural and behavioral requirements for application use cases
+  in Clean Architecture applications using Domain-Driven Design.
+
+requirements:
+  - Each use case must represent a specific application capability or business workflow.
+  - Use cases must coordinate domain objects and application-level operations without owning domain invariants.
+  - Use cases must depend on abstractions rather than concrete infrastructure implementations.
+  - Use cases must define explicit input and output contracts.
+  - Use cases must control the execution flow of application operations.
+  - Use cases must coordinate repository access and other required application services through explicit dependencies.
+  - Use cases must preserve transaction boundaries appropriate to the application operation.
+  - Use cases must not depend on delivery mechanisms such as HTTP, GraphQL, CLI, or framework-specific request objects.
+  - Use cases must not contain persistence-specific implementation details.
+  - Use cases must expose failures through explicit application-level outcomes or errors.
+  - Use cases must remain independently testable without infrastructure dependencies.
+
+acceptanceCriteria:
+  - Each use case has a clearly defined responsibility and application capability.
+  - Input contracts contain only the data required to execute the application operation.
+  - Output contracts expose application results without leaking infrastructure-specific types.
+  - Dependencies are explicitly declared and represented by application-level abstractions.
+  - Domain invariants remain enforced by domain objects rather than being duplicated in use cases.
+  - The use case can be executed without an HTTP request, controller, or framework runtime.
+  - Infrastructure implementations can be replaced by test doubles without changing use case behavior.
+  - Failure scenarios have explicit and testable outcomes.
+  - Transaction boundaries are defined by application operation requirements.
+
+references:
+  - id: principle.clean-architecture.dependency-rule
+    relationship: implements
+  - id: rule.clean.dependency-inversion
+    relationship: depends-on
+  - id: rule.domain.no-framework-dependencies
+    relationship: depends-on
+  - id: specification.ddd.aggregate
+    relationship: related-to
+  - id: specification.ddd.repository-contract
+    relationship: depends-on
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - clean-architecture
+  - application
+  - use-case
+  - orchestration
+  - ddd

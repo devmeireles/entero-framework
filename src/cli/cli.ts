@@ -9,9 +9,11 @@ import { KnowledgeResolver } from "../resolver/knowledge-resolver.js";
 import { buildKnowledgeRegistry } from "../registry/knowledge-registry-builder.js";
 import { createRuleDocumentLoader } from "../registry/rule-document-loader.js";
 import { createPrincipleDocumentLoader } from "../registry/principle-document-loader.js";
+import { createSpecificationDocumentLoader } from "../registry/specification-document-loader.js";
+import { createPatternDocumentLoader } from "../registry/pattern-document-loader.js";
+import { createAntiPatternDocumentLoader } from "../registry/anti-pattern-document-loader.js";
 import { loadProjectManifest } from "../manifest/project-manifest-loader.js";
 import { ValidationEngine } from "../validator/validation-engine.js";
-import { createSpecificationDocumentLoader } from "../registry/specification-document-loader.js";
 
 const FRAMEWORK_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -176,6 +178,8 @@ export async function validateProject(workingDirectory: string = process.cwd()):
 
   const manifestSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "project-manifest.schema.json");
 
+  const commonSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json");
+
   const manifest = await loadProjectManifest(manifestPath, manifestSchemaPath);
 
   const knowledgeDirectory = resolve(FRAMEWORK_ROOT, "knowledge");
@@ -185,15 +189,23 @@ export async function validateProject(workingDirectory: string = process.cwd()):
     loaders: [
       createRuleDocumentLoader({
         schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "rule.schema.json"),
-        commonSchemaPath: resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json"),
+        commonSchemaPath,
       }),
       createPrincipleDocumentLoader({
         schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "principle.schema.json"),
-        commonSchemaPath: resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json"),
+        commonSchemaPath,
       }),
       createSpecificationDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas/specification.schema.json"),
-        commonSchemaPath: resolve(FRAMEWORK_ROOT, "schemas/knowledge-document.schema.json"),
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "specification.schema.json"),
+        commonSchemaPath,
+      }),
+      createPatternDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "pattern.schema.json"),
+        commonSchemaPath,
+      }),
+      createAntiPatternDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "anti-pattern.schema.json"),
+        commonSchemaPath,
       }),
     ],
   });

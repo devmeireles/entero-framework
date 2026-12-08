@@ -1,0 +1,15 @@
+id: pattern.ddd.invalid
+kind: pattern
+title: Invalid Pattern
+version: 1.0.0
+status: active
+intent: Invalid fixture.
+context: Invalid fixture.
+problem: Invalid fixture.
+solution: Invalid fixture.
+consequences: []
+implementationGuidance:
+  - Guidance.
+references: []
+applicability: {}
+tags: []

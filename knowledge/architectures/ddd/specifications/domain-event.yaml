@@ -1,0 +1,65 @@
+id: specification.ddd.domain-event
+kind: specification
+title: Domain Event Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the structural and behavioral requirements for domain events
+  in Domain-Driven Design applications.
+
+requirements:
+  - Domain events must represent meaningful facts that have already occurred within the domain.
+  - Domain event names must use the ubiquitous language and express past-tense business facts.
+  - Domain events must contain the information required by their consumers without exposing infrastructure-specific representations.
+  - Domain events must be immutable after creation.
+  - Domain events must be created as a result of meaningful domain state transitions.
+  - Domain event creation must not bypass the invariants of the aggregate responsible for the state transition.
+  - Domain events must be independent of messaging brokers, transport protocols, and delivery mechanisms.
+  - Domain events must be distinguishable through an explicit event identity when required by their lifecycle or processing guarantees.
+  - Domain event handling must not be confused with the synchronous execution of the operation that originated the event.
+  - Domain event publication and delivery guarantees must be handled outside the domain model.
+  - Consumers must not assume that event delivery is exactly once unless the delivery mechanism explicitly guarantees it.
+  - Domain event contracts must evolve with consideration for existing consumers.
+
+acceptanceCriteria:
+  - Each event represents a fact that has already occurred.
+  - Event names express domain facts using past-tense terminology.
+  - Event data cannot be modified after event creation.
+  - Events are produced only by valid domain state transitions.
+  - Event contracts contain domain concepts rather than broker-specific or transport-specific types.
+  - Domain event definitions can be used without infrastructure dependencies.
+  - Event handling and publication mechanisms are implemented outside the domain model.
+  - Event consumers can be tested independently from the event transport mechanism.
+  - Event delivery and duplicate-processing assumptions are explicit in the application or infrastructure design.
+
+references:
+  - id: principle.ddd.domain-model-centrality
+    relationship: implements
+  - id: principle.ddd.ubiquitous-language
+    relationship: implements
+  - id: principle.ddd.bounded-contexts
+    relationship: related-to
+  - id: rule.ddd.domain-invariants
+    relationship: depends-on
+  - id: rule.domain.no-framework-dependencies
+    relationship: depends-on
+  - id: specification.ddd.aggregate
+    relationship: depends-on
+  - id: specification.clean.application-use-case
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - domain
+  - domain-event
+  - event-driven
+  - decoupling

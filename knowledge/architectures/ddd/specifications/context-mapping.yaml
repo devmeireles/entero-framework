@@ -1,0 +1,60 @@
+id: specification.ddd.context-mapping
+kind: specification
+title: Context Mapping Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define how relationships between Bounded Contexts are identified,
+  documented, governed, and evolved in a Domain-Driven Design system.
+
+requirements:
+  - Each Bounded Context must have an explicitly identified boundary and model ownership.
+  - Relationships between Bounded Contexts must be documented when one context depends on or exchanges information with another.
+  - Context relationships must describe the direction of dependency and the responsibilities of the participating contexts.
+  - Context maps must use the ubiquitous language of the organization and make integration assumptions explicit.
+  - Upstream and downstream responsibilities must be identified when a relationship involves asymmetric influence or dependency.
+  - Integration contracts must be owned and governed explicitly by the participating contexts.
+  - Context relationships must account for organizational and team boundaries when those boundaries affect model ownership or integration.
+  - Shared models and shared contracts must have explicit ownership and change coordination.
+  - A context must not directly adopt another context's internal domain model as its own model without an explicit architectural decision.
+  - Translation and isolation mechanisms must be considered when external models conflict with the local domain model.
+  - Changes to context boundaries or relationships must be evaluated for their impact on dependent contexts.
+  - Context maps must evolve when domain understanding, organizational structure, or integration requirements change.
+
+acceptanceCriteria:
+  - Each documented context has a clear boundary and model ownership.
+  - Relevant relationships between contexts are explicitly represented.
+  - Relationship direction and responsibilities are understandable without relying on implementation details.
+  - Upstream and downstream roles are identified where applicable.
+  - Shared models and integration contracts have explicit ownership.
+  - External model dependencies and translation requirements are documented.
+  - Changes to context relationships can be evaluated against their affected contexts.
+  - Context mapping documentation can be reviewed independently from infrastructure implementation.
+
+references:
+  - id: principle.ddd.bounded-contexts
+    relationship: implements
+  - id: principle.ddd.domain-model-centrality
+    relationship: related-to
+  - id: principle.ddd.ubiquitous-language
+    relationship: related-to
+  - id: specification.ddd.aggregate
+    relationship: related-to
+  - id: specification.ddd.repository-contract
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - bounded-context
+  - context-map
+  - integration
+  - architecture

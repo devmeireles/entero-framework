@@ -1,0 +1,62 @@
+id: specification.ddd.domain-service
+kind: specification
+title: Domain Service Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the structural and behavioral requirements for domain services
+  in Domain-Driven Design applications.
+
+requirements:
+  - Domain services must represent domain operations that do not naturally belong to a single entity or value object.
+  - Domain services must express meaningful domain concepts using the ubiquitous language.
+  - Domain services must contain domain logic rather than application workflow coordination.
+  - Domain services must preserve the invariants of the domain objects involved in their operations.
+  - Domain services must depend only on domain concepts and explicitly defined abstractions required by domain behavior.
+  - Domain services must not depend on delivery mechanisms, infrastructure implementations, persistence frameworks, or application orchestration.
+  - Domain services should be stateless when their domain responsibilities do not require maintaining state.
+  - Domain services must not be introduced merely to move behavior out of entities or value objects without a clear domain reason.
+  - Domain services must expose explicit inputs and outputs using domain types.
+  - Domain services must remain independently testable without infrastructure dependencies.
+
+acceptanceCriteria:
+  - Each domain service represents an identifiable domain operation that does not naturally belong to a specific entity or value object.
+  - Service operations use domain terminology and types.
+  - Domain invariants remain enforced when operations involve multiple domain objects.
+  - Domain services do not coordinate application workflows or handle delivery concerns.
+  - Domain services do not expose persistence-specific or framework-specific types.
+  - Domain services can be tested independently without infrastructure dependencies.
+  - Services do not duplicate behavior that belongs naturally to an existing entity or value object.
+  - Stateless services do not retain mutable state between independent operations.
+
+references:
+  - id: principle.ddd.domain-model-centrality
+    relationship: implements
+  - id: principle.ddd.ubiquitous-language
+    relationship: related-to
+  - id: rule.ddd.domain-invariants
+    relationship: depends-on
+  - id: rule.domain.no-framework-dependencies
+    relationship: depends-on
+  - id: specification.ddd.domain-entity
+    relationship: related-to
+  - id: specification.ddd.value-object
+    relationship: related-to
+  - id: specification.clean.application-use-case
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - domain
+  - domain-service
+  - business-logic
+  - modeling

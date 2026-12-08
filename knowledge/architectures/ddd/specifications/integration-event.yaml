@@ -1,0 +1,69 @@
+id: specification.ddd.integration-event
+kind: specification
+title: Integration Event Specification
+version: 1.0.0
+status: active
+
+objective: >
+  Define the requirements for events published across Bounded Context
+  boundaries as explicit integration contracts.
+
+requirements:
+  - Integration events must represent facts relevant to one or more external consumers.
+  - Integration event names must use clear business terminology and express facts that have occurred.
+  - Integration events must be treated as external contracts rather than internal domain model objects.
+  - Integration event payloads must expose only information required by their intended consumers.
+  - Integration event contracts must not expose internal aggregate structures, persistence models, or infrastructure-specific representations.
+  - Integration events must have an explicitly defined ownership and publishing context.
+  - Integration event contracts must define their relevant identity, versioning, and compatibility expectations.
+  - Consumers must be able to interpret an event without accessing the publisher's internal domain model.
+  - Integration event publication must occur outside the domain model.
+  - The design must account for duplicate delivery, retries, ordering, and idempotent processing where relevant.
+  - Event publication failures and consistency guarantees between domain state changes and event delivery must be explicitly addressed.
+  - Integration event consumers must not be assumed to execute synchronously with the operation that produced the event.
+  - Contract changes must consider existing consumers and define a compatibility or migration strategy.
+  - Integration events must be distinguishable from internal domain events, even when an integration event is derived from a domain event.
+  - Integration event transport mechanisms must remain replaceable without changing the meaning of the business contract.
+
+acceptanceCriteria:
+  - Each integration event represents a meaningful business fact relevant outside its publishing context.
+  - The publishing context and contract ownership are explicit.
+  - Payloads contain only the information required by consumers.
+  - Payloads do not expose internal domain or persistence structures.
+  - Event identity and contract versioning expectations are documented.
+  - Consumers can interpret the contract without depending on the publisher's internal model.
+  - Publication is implemented outside the domain model.
+  - Duplicate delivery and retry behavior are addressed where applicable.
+  - Consistency guarantees and publication failure handling are documented.
+  - Contract evolution has a compatibility or migration strategy.
+  - Integration events are distinguishable from internal domain events.
+  - Contract behavior can be tested independently from the transport mechanism.
+
+references:
+  - id: specification.ddd.context-mapping
+    relationship: depends-on
+  - id: principle.ddd.bounded-contexts
+    relationship: implements
+  - id: principle.ddd.ubiquitous-language
+    relationship: implements
+  - id: specification.ddd.domain-event
+    relationship: related-to
+  - id: specification.clean.application-use-case
+    relationship: related-to
+  - id: rule.domain.no-framework-dependencies
+    relationship: depends-on
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - integration-event
+  - event-driven
+  - bounded-context
+  - integration-contract
