@@ -1,3 +1,4 @@
+
 id: rule.clean.dependency-inversion
 kind: rule
 title: Dependency Inversion at Boundaries
@@ -8,15 +9,17 @@ scope:
   - application
   - infrastructure
 description: >
-  High-level application policies must depend on abstractions
-  rather than concrete infrastructure implementations.
-  Infrastructure adapters must implement or fulfill contracts
-  defined by the inner application layers.
+  Application policies must define or depend on abstractions
+  representing required external capabilities. Infrastructure
+  adapters must implement those abstractions rather than
+  requiring application policies to depend on concrete
+  infrastructure implementations.
 rationale: >
   Dependency inversion keeps application policies independent
-  from infrastructure choices and allows technical
-  implementations to be replaced without changing
-  application behavior.
+  from infrastructure choices. It enables technical
+  implementations to be replaced without changing application
+  behavior and preserves the dependency direction toward
+  inner architectural layers.
 references:
   - id: principle.clean-architecture.dependency-rule
     relationship: implements

@@ -31,7 +31,7 @@ references:
   - id: rule.ddd.domain-invariants
     relationship: depends-on
   - id: rule.domain.no-framework-dependencies
-    relationship: depends-on
+    relationship: related-to
 
 applicability:
   architectures:

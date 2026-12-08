@@ -51,7 +51,7 @@ references:
   - id: specification.clean.application-use-case
     relationship: related-to
   - id: rule.domain.no-framework-dependencies
-    relationship: depends-on
+    relationship: related-to
 
 applicability:
   architectures:

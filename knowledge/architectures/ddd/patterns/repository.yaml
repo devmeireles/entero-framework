@@ -1,0 +1,39 @@
+
+id: pattern.ddd.repository
+kind: pattern
+title: Repository
+version: 1.0.0
+status: active
+intent: Provide an abstraction for retrieving and persisting domain aggregates without exposing persistence infrastructure to the domain model.
+context: Domain operations need to retrieve existing aggregates and persist changes while remaining independent of database technologies.
+problem: Direct interaction with persistence mechanisms couples domain logic to infrastructure concerns and makes implementation details leak into application and domain layers.
+solution: Define repository contracts around aggregate-oriented operations and implement those contracts in the infrastructure layer.
+consequences:
+  - Domain and application code remain independent of persistence technologies.
+  - Repository contracts express domain-oriented collection semantics.
+  - Different persistence implementations can satisfy the same contract.
+  - Poorly designed repositories can become generic data-access abstractions detached from the domain model.
+implementationGuidance:
+  - Define repository contracts in the domain or application layer according to the dependency direction.
+  - Prefer one repository contract per aggregate root.
+  - Use domain-specific query and persistence operations.
+  - Implement repository contracts in the infrastructure layer.
+  - Avoid exposing ORM-specific types through repository contracts.
+  - Do not introduce repository abstractions without a meaningful architectural need.
+references:
+  - id: specification.ddd.repository-contract
+    relationship: implements
+  - id: principle.clean-architecture.dependency-rule
+    relationship: related-to
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - persistence
+  - repository
+  - clean-architecture

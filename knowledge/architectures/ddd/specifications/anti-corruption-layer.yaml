@@ -42,7 +42,7 @@ references:
   - id: principle.ddd.ubiquitous-language
     relationship: related-to
   - id: rule.domain.no-framework-dependencies
-    relationship: depends-on
+    relationship: related-to
   - id: specification.ddd.repository-contract
     relationship: related-to
 

@@ -36,7 +36,7 @@ references:
   - id: rule.ddd.domain-invariants
     relationship: depends-on
   - id: specification.ddd.domain-entity
-    relationship: depends-on
+    relationship: related-to
   - id: specification.ddd.value-object
     relationship: related-to
 

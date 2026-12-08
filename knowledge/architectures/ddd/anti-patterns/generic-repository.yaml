@@ -1,0 +1,47 @@
+
+id: anti-pattern.ddd.generic-repository
+kind: anti-pattern
+title: Generic Repository
+version: 1.0.0
+status: active
+description: A repository abstraction designed as a universal data-access interface that exposes generic CRUD operations without expressing the semantics or consistency requirements of specific domain aggregates.
+symptoms:
+  - A single repository interface is reused across unrelated domain concepts.
+  - Repository contracts expose generic operations such as Add, Update, Delete, and GetById without domain context.
+  - Infrastructure or ORM concerns leak through generic repository interfaces.
+  - Application services must compensate for missing domain-specific repository behavior.
+causes:
+  - Designing repository abstractions around database tables rather than aggregates.
+  - Applying generic CRUD abstractions without considering domain requirements.
+  - Confusing code reuse with meaningful domain abstraction.
+  - Introducing repository interfaces mechanically for every persistence model.
+consequences:
+  - Domain-specific persistence semantics become difficult to express.
+  - Aggregate boundaries and consistency requirements can be obscured.
+  - Repository contracts may expose operations that are invalid for some domain concepts.
+  - Changes in persistence technology can still leak into application contracts.
+recommendedAlternatives:
+  - Define repository contracts around aggregate roots.
+  - Expose domain-specific operations that reflect application and domain requirements.
+  - Keep persistence implementation details inside the infrastructure layer.
+  - Use generic infrastructure helpers internally when they reduce duplication without weakening domain contracts.
+  - Avoid creating repository abstractions when direct persistence access is appropriate for the application's complexity.
+references:
+  - id: pattern.ddd.repository
+    relationship: related-to
+  - id: specification.ddd.repository-contract
+    relationship: related-to
+  - id: principle.clean-architecture.dependency-rule
+    relationship: related-to
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - persistence
+  - anti-pattern
+  - repository

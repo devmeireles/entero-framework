@@ -1,0 +1,46 @@
+
+id: anti-pattern.ddd.anemic-domain-model
+kind: anti-pattern
+title: Anemic Domain Model
+version: 1.0.0
+status: active
+description: A domain model in which entities primarily expose data through properties while business behavior and invariant enforcement reside in application services or other external components.
+symptoms:
+  - Entities contain mostly getters and setters with little domain behavior.
+  - Business rules are implemented in application services instead of domain objects.
+  - Multiple services duplicate business validation and state transition logic.
+  - Domain objects can be placed in invalid states through unrestricted property modification.
+causes:
+  - Treating domain entities as data transfer structures.
+  - Modeling the domain around database tables rather than business concepts.
+  - Applying procedural design to a domain that requires behavioral modeling.
+  - Insufficient understanding of domain invariants and ubiquitous language.
+consequences:
+  - Business rules become scattered across the application.
+  - Domain invariants are harder to enforce consistently.
+  - Changes to business behavior require modifications across multiple services.
+  - The domain model provides little protection against invalid state transitions.
+recommendedAlternatives:
+  - Move business behavior and invariant enforcement into domain entities and aggregate roots.
+  - Use value objects to encapsulate validation and domain concepts.
+  - Use domain services for domain operations that do not naturally belong to a single entity.
+  - Keep application services focused on orchestration and use-case coordination.
+  - Introduce behavior incrementally when working with an existing anemic model.
+references:
+  - id: principle.ddd.domain-model-centrality
+    relationship: related-to
+  - id: specification.ddd.domain-entity
+    relationship: related-to
+  - id: pattern.ddd.aggregate-root
+    relationship: related-to
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - domain-modeling
+  - anti-pattern

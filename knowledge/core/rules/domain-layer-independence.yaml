@@ -1,3 +1,4 @@
+
 id: rule.domain.no-framework-dependencies
 kind: rule
 title: Domain Layer Independence
@@ -9,11 +10,13 @@ scope:
 description: >
   The domain layer must not depend on application,
   infrastructure, presentation, or framework-specific
-  implementations.
+  implementations. Domain code must not import or rely on
+  technical concerns outside the domain model.
 rationale: >
-  The domain layer contains business policies and rules.
-  Keeping it independent protects the domain model from
-  changes in technical implementation details.
+  The domain layer contains business policies, behavior,
+  and invariants. Keeping it independent protects the
+  domain model from changes in technical implementation
+  details and allows business logic to evolve independently.
 references:
   - id: principle.clean-architecture.dependency-rule
     relationship: implements

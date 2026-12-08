@@ -43,7 +43,7 @@ references:
   - id: rule.ddd.domain-invariants
     relationship: depends-on
   - id: rule.domain.no-framework-dependencies
-    relationship: depends-on
+    relationship: related-to
   - id: specification.ddd.aggregate
     relationship: depends-on
   - id: specification.clean.application-use-case
