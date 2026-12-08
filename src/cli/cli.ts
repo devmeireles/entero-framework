@@ -21,6 +21,8 @@ import { AgentsMdAdapter } from "../adapters/agents-md/agents-md-adapter.js";
 import { CodexAdapter } from "../adapters/codex/codex-adapter.js";
 import { CopilotAdapter } from "../adapters/copilot/copilot-adapter.js";
 import { ClaudeAdapter } from "../adapters/claude/claude-adapter.js";
+import type { ProjectManifest } from "../manifest/project-manifest.js";
+import type { ResolutionResult } from "../resolver/contracts/resolution-result.js";
 
 const FRAMEWORK_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -226,19 +228,16 @@ export async function initializeProject(
   console.log("Review the Manifest before running entero validate.");
 }
 
-export async function validateProject(workingDirectory: string = process.cwd()): Promise<boolean> {
+async function resolveProject(workingDirectory: string): Promise<{
+  readonly manifest: ProjectManifest;
+  readonly resolution: ResolutionResult;
+}> {
   const manifestPath = resolve(workingDirectory, ".entero", "manifest.yaml");
-
   const manifestSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "project-manifest.schema.json");
-
   const commonSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json");
-
   const manifest = await loadProjectManifest(manifestPath, manifestSchemaPath);
-
-  const knowledgeDirectory = resolve(FRAMEWORK_ROOT, "knowledge");
-
   const registry = await buildKnowledgeRegistry({
-    knowledgeDirectory,
+    knowledgeDirectory: resolve(FRAMEWORK_ROOT, "knowledge"),
     loaders: [
       createRuleDocumentLoader({
         schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "rule.schema.json"),
@@ -262,13 +261,18 @@ export async function validateProject(workingDirectory: string = process.cwd()):
       }),
     ],
   });
-
   const resolver = new KnowledgeResolver(registry);
   const resolution = resolver.resolve({
     architecture: manifest.architecture,
     profiles: manifest.profiles,
     projectLifecycle: manifest.projectLifecycle,
   });
+
+  return { manifest, resolution };
+}
+
+export async function validateProject(workingDirectory: string = process.cwd()): Promise<boolean> {
+  const { manifest, resolution } = await resolveProject(workingDirectory);
 
   const engine = new ValidationEngine();
   const report = await engine.validate({
@@ -303,43 +307,26 @@ export async function generateProject(
   workingDirectory: string = process.cwd(),
 ): Promise<readonly string[]> {
   const options = parseGenerateOptions(args);
-  const manifestPath = resolve(workingDirectory, ".entero", "manifest.yaml");
-  const manifestSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "project-manifest.schema.json");
-  const commonSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json");
+  const { manifest, resolution } = await resolveProject(workingDirectory);
+  const validation = await new ValidationEngine().validate({
+    manifest,
+    resolution,
+  });
 
-  const manifest = await loadProjectManifest(manifestPath, manifestSchemaPath);
-  const knowledgeDirectory = resolve(FRAMEWORK_ROOT, "knowledge");
-  const registry = await buildKnowledgeRegistry({
-    knowledgeDirectory,
-    loaders: [
-      createRuleDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "rule.schema.json"),
-        commonSchemaPath,
-      }),
-      createPrincipleDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "principle.schema.json"),
-        commonSchemaPath,
-      }),
-      createSpecificationDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "specification.schema.json"),
-        commonSchemaPath,
-      }),
-      createPatternDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "pattern.schema.json"),
-        commonSchemaPath,
-      }),
-      createAntiPatternDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "anti-pattern.schema.json"),
-        commonSchemaPath,
-      }),
-    ],
-  });
-  const resolver = new KnowledgeResolver(registry);
-  const resolution = resolver.resolve({
-    architecture: manifest.architecture,
-    profiles: manifest.profiles,
-    projectLifecycle: manifest.projectLifecycle,
-  });
+  if (!validation.passed) {
+    const errors = validation.issues
+      .filter((issue) => issue.severity === "error")
+      .map((issue) => `${issue.code}: ${issue.message}`)
+      .join("\n");
+
+    throw new Error(`Generation blocked by validation errors.\n${errors}`);
+  }
+
+  console.log(
+    `Entero validation: PASSED (${validation.summary.errors} error(s), ` +
+      `${validation.summary.warnings} warning(s)).`,
+  );
+  console.log(`Documents resolved: ${resolution.documents.length}`);
 
   const adapter =
     options.adapter === "generic"

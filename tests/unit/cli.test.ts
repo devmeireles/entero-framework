@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -183,5 +183,23 @@ describe("Entero CLI command dispatch", () => {
 
     await expect(runCli(["generate"], directory)).resolves.toBe(0);
     await expect(runCli(["generate"], directory)).resolves.toBe(1);
+  });
+
+  it("blocks generation when the Project Manifest is invalid", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject([], directory);
+    await writeFile(
+      resolve(directory, ".entero", "manifest.yaml"),
+      "manifestVersion: 99\n",
+      "utf8",
+    );
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["generate"], directory)).resolves.toBe(1);
+    expect(error).toHaveBeenCalled();
+
+    await expect(
+      readFile(resolve(directory, ".entero", "generated", "knowledge.md"), "utf8"),
+    ).rejects.toMatchObject({ code: "ENOENT" });
   });
 });
