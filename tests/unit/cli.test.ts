@@ -144,6 +144,17 @@ describe("Entero CLI command dispatch", () => {
     );
   });
 
+  it("generates AGENTS.md at the project root", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject([], directory);
+
+    await expect(runCli(["generate", "--adapter", "agents-md"], directory)).resolves.toBe(0);
+
+    await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
+      "# AGENTS.md",
+    );
+  });
+
   it("returns a non-zero exit code when generate cannot use the current project", async () => {
     const directory = await createTemporaryDirectory();
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);

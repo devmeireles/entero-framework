@@ -17,6 +17,7 @@ import { ValidationEngine } from "../validator/validation-engine.js";
 import { ArtifactWriter } from "../generator/artifact-writer.js";
 import { KnowledgeGenerator } from "../generator/knowledge-generator.js";
 import { GenericMarkdownAdapter } from "../adapters/generic/generic-markdown-adapter.js";
+import { AgentsMdAdapter } from "../adapters/agents-md/agents-md-adapter.js";
 
 const FRAMEWORK_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -47,7 +48,7 @@ Init options:
   --lifecycle <name>          greenfield or brownfield (defaults to greenfield)
 
 Generate options:
-  --adapter <name>            Output adapter (defaults to generic)
+  --adapter <name>            Output adapter: generic or agents-md (defaults to generic)
   --output <path>             Output directory (defaults to .entero/generated)
 
 General options:
@@ -63,20 +64,20 @@ Examples:
 }
 
 interface GenerateOptions {
-  readonly adapter: "generic";
-  readonly output: string;
+  readonly adapter: "generic" | "agents-md";
+  readonly output: string | undefined;
 }
 
 function parseGenerateOptions(args: readonly string[]): GenerateOptions {
-  let adapter = "generic" as const;
-  let output = ".entero/generated";
+  let adapter: "generic" | "agents-md" = "generic";
+  let output: string | undefined;
 
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
 
     if (argument === "--adapter") {
       const value = readOption(args, index, argument);
-      if (value !== "generic") {
+      if (value !== "generic" && value !== "agents-md") {
         throw new Error(`Unknown generate adapter "${value}".`);
       }
       adapter = value;
@@ -331,14 +332,15 @@ export async function generateProject(
     projectLifecycle: manifest.projectLifecycle,
   });
 
-  const adapter = options.adapter === "generic" ? new GenericMarkdownAdapter() : null;
-  if (adapter === null) {
-    throw new Error(`Unknown generate adapter "${options.adapter}".`);
-  }
+  const adapter =
+    options.adapter === "generic" ? new GenericMarkdownAdapter() : new AgentsMdAdapter();
 
   const generator = new KnowledgeGenerator(adapter);
   const artifacts = generator.generate(resolution);
-  const outputDirectory = resolve(workingDirectory, options.output);
+  const outputDirectory = resolve(
+    workingDirectory,
+    options.output ?? (options.adapter === "agents-md" ? "." : ".entero/generated"),
+  );
   const writtenPaths = await new ArtifactWriter().write(outputDirectory, artifacts);
 
   console.log(`Entero generation: ${artifacts.length} artifact(s).`);
