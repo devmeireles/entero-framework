@@ -1,0 +1,49 @@
+id: anti-pattern.microservices.distributed-monolith
+kind: anti-pattern
+title: Distributed Monolith
+version: 1.0.0
+status: active
+description: >
+  A system deployed as multiple services whose changes, availability, or
+  runtime behavior remain tightly coupled, preventing the autonomy that was
+  expected to justify the network boundaries.
+symptoms:
+  - A routine change requires coordinated releases across several services.
+  - Services directly query or write shared tables owned by other services.
+  - A synchronous request chain requires many services to be available for one user outcome.
+  - Service boundaries follow technical layers while business behavior spans those boundaries.
+  - Teams cannot identify an owner for data, contracts, or cross-service failures.
+causes:
+  - Splitting a system before business boundaries and ownership are understood.
+  - Treating each module or layer as a separate service without an autonomy driver.
+  - Sharing databases, domain models, or release pipelines across nominal service boundaries.
+  - Ignoring partial failure, contract evolution, and cross-service consistency.
+consequences:
+  - A single logical change has distributed deployment and coordination risk.
+  - Failures cascade across tightly coupled services.
+  - Independent scaling, release, and ownership are difficult or impossible.
+  - Operational overhead increases without a corresponding increase in autonomy.
+recommendedAlternatives:
+  - Revisit boundaries using business capability, bounded-context, data ownership, and team responsibility evidence.
+  - Restore in-process calls and a coordinated deployment when services do not need independent deployment.
+  - Remove direct cross-service data access and introduce explicit owned contracts where a real service boundary remains.
+  - Record the migration sequence and temporary constraints in an approved ADR.
+references:
+  - id: principle.microservices.service-autonomy
+    relationship: related-to
+  - id: specification.microservices.service-boundaries
+    relationship: related-to
+  - id: rule.microservices.service-data-ownership
+    relationship: related-to
+applicability:
+  architectures:
+    - microservices
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - microservices
+  - distributed-monolith
+  - service-boundaries
+  - anti-pattern

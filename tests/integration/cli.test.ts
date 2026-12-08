@@ -64,6 +64,31 @@ describe("Entero CLI integration", () => {
     expect(log).toHaveBeenCalled();
   });
 
+  it("selects Microservices guidance without requiring another technology profile", async () => {
+    const directory = await createTemporaryDirectory();
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(
+      runCli(
+        ["init", "--architecture", "microservices", "--profile", "typescript/node"],
+        directory,
+      ),
+    ).resolves.toBe(0);
+    await expect(runCli(["validate"], directory)).resolves.toBe(0);
+    await expect(runCli(["generate"], directory)).resolves.toBe(0);
+
+    const generated = await readFile(
+      resolve(directory, ".entero", "generated", "knowledge.md"),
+      "utf8",
+    );
+
+    expect(generated).toContain("Microservice Boundaries and Contracts");
+    expect(generated).toContain("Transactional Outbox");
+    expect(generated).toContain("Distributed Monolith");
+    expect(generated).not.toContain("Modular Monolith Module API Boundary");
+    expect(error).not.toHaveBeenCalled();
+  });
+
   it("returns a non-zero exit code when the Project Manifest is missing", async () => {
     const directory = await createTemporaryDirectory();
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);

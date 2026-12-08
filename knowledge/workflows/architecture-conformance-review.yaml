@@ -1,0 +1,73 @@
+id: workflow.architecture.conformance-review
+kind: workflow
+title: Architecture Conformance Review Workflow
+version: 1.0.0
+status: active
+objective: >
+  Convert an approved architecture blueprint into repeatable conformance checks
+  and review evidence without implying that Entero scans application source
+  code automatically.
+trigger: >
+  Use when establishing architecture enforcement for a project, reviewing a
+  significant boundary change, or evaluating whether existing checks still
+  protect important constraints.
+phases:
+  - id: select-constraints
+    title: Select Constraints by Risk
+    objective: Identify architecture constraints whose violation would create material business, security, reliability, or change risk.
+    activities:
+      - Review the architecture blueprint, selected architecture guidance, high-risk MUST rules, and accepted ADRs.
+      - Select constraints with a clear owner, bounded scope, and meaningful failure consequence.
+      - Distinguish source-level structure checks from runtime quality indicators and human review.
+    completionCriteria:
+      - Each selected constraint has a defined risk and accountable owner.
+      - Constraints that are not being checked are recorded as explicit gaps rather than assumed compliant.
+  - id: define-pass-criteria
+    title: Define Measurable Pass Criteria
+    objective: Specify what a passing and failing result means before choosing a tool.
+    activities:
+      - Define the exact scope, allowed and prohibited cases, threshold or invariant, evidence, and execution cadence.
+      - Select an automated check only when the project can reliably observe the constraint.
+      - For review-based controls, define the reviewer role, evidence to inspect, and review interval.
+    completionCriteria:
+      - Every check has a reproducible pass/fail criterion and evidence source.
+      - Checks do not depend on vague terms such as clean, modular, or sufficiently isolated.
+  - id: implement-and-challenge-checks
+    title: Implement and Challenge Checks
+    objective: Verify each automated check detects a representative violation without rejecting an allowed design.
+    activities:
+      - Add the check to the project's test or CI workflow and document its command.
+      - Exercise both a compliant example and a violating example.
+      - Confirm failures identify the violated boundary or requirement and do not produce success-shaped fallbacks.
+      - Record limitations, false-positive handling, and any temporary exceptions in the blueprint and ADRs.
+    completionCriteria:
+      - A violating example fails and a compliant example passes.
+      - Results are reproducible and point to the affected constraint and scope.
+  - id: review-and-maintain
+    title: Review Evidence and Ownership
+    objective: Keep the checks effective as architecture and project risks change.
+    activities:
+      - Review automated reports and manual evidence at the agreed cadence.
+      - Reassess checks when boundaries, contracts, deployment assumptions, or ADRs change.
+      - Assign remediation for failures and review or expire exceptions explicitly.
+    completionCriteria:
+      - Each check has a current owner, last-reviewed date, and remediation path.
+      - Stale checks and exceptions are identified and corrected rather than silently retained.
+completionCriteria:
+  - High-risk architecture constraints have measurable checks or explicitly documented gaps.
+  - Automated checks have positive and negative examples and reproducible evidence.
+  - Manual controls have named owners and review cadence.
+references:
+  - id: specification.architecture.fitness-functions
+    relationship: implements
+  - id: workflow.architecture.discovery
+    relationship: related-to
+applicability:
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - architecture
+  - conformance
+  - validation
+  - workflow

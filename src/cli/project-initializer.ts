@@ -3,6 +3,9 @@ import { basename, resolve } from "node:path";
 import { stringify } from "yaml";
 
 import type { ProjectLifecycle } from "../resolver/contracts/resolution-context.js";
+import { assertSupportedArchitecture } from "./architecture-support.js";
+import { loadKnowledgeRegistry } from "./knowledge-registry.js";
+import { assertSupportedTechnologyProfiles } from "./technology-profile-support.js";
 
 export interface InitOptions {
   readonly name: string;
@@ -131,6 +134,12 @@ export async function initializeProjectWithOptions(
   workingDirectory: string,
 ): Promise<void> {
   const options = normalizeInitOptions(rawOptions);
+  assertSupportedArchitecture(options.architecture);
+
+  if (options.profiles.length > 0) {
+    assertSupportedTechnologyProfiles(options.profiles, await loadKnowledgeRegistry());
+  }
+
   const enteroDirectory = resolve(workingDirectory, ".entero");
   const manifestPath = resolve(enteroDirectory, "manifest.yaml");
 

@@ -2,9 +2,11 @@ import { resolve } from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { ARCHITECTURE_CATALOG } from "../../src/core/architecture-catalog.js";
 import { KnowledgeResolver } from "../../src/resolver/knowledge-resolver.js";
 import { buildKnowledgeRegistry } from "../../src/registry/knowledge-registry-builder.js";
 import { createAntiPatternDocumentLoader } from "../../src/registry/anti-pattern-document-loader.js";
+import { createGlossaryDocumentLoader } from "../../src/registry/glossary-document-loader.js";
 import { createPatternDocumentLoader } from "../../src/registry/pattern-document-loader.js";
 import { createPrincipleDocumentLoader } from "../../src/registry/principle-document-loader.js";
 import { createRuleDocumentLoader } from "../../src/registry/rule-document-loader.js";
@@ -45,6 +47,10 @@ const loaders = [
     schemaPath: resolve(projectRoot, "schemas/workflow.schema.json"),
     commonSchemaPath,
   }),
+  createGlossaryDocumentLoader({
+    schemaPath: resolve(projectRoot, "schemas/glossary.schema.json"),
+    commonSchemaPath,
+  }),
   createTechnologyProfileDocumentLoader({
     schemaPath: resolve(projectRoot, "schemas/technology-profile.schema.json"),
     commonSchemaPath,
@@ -65,14 +71,15 @@ describe("Knowledge base resolution", () => {
   });
 
   it("loads the complete knowledge base", () => {
-    expect(registry.list()).toHaveLength(40);
+    expect(registry.list()).toHaveLength(49);
 
-    expect(registry.getByKind("principle")).toHaveLength(5);
-    expect(registry.getByKind("rule")).toHaveLength(6);
-    expect(registry.getByKind("specification")).toHaveLength(14);
-    expect(registry.getByKind("pattern")).toHaveLength(10);
-    expect(registry.getByKind("anti-pattern")).toHaveLength(2);
-    expect(registry.getByKind("workflow")).toHaveLength(2);
+    expect(registry.getByKind("principle")).toHaveLength(6);
+    expect(registry.getByKind("rule")).toHaveLength(7);
+    expect(registry.getByKind("specification")).toHaveLength(16);
+    expect(registry.getByKind("pattern")).toHaveLength(11);
+    expect(registry.getByKind("anti-pattern")).toHaveLength(3);
+    expect(registry.getByKind("glossary")).toHaveLength(1);
+    expect(registry.getByKind("workflow")).toHaveLength(4);
     expect(registry.getByKind("technology-profile")).toHaveLength(1);
     expect(registry.get("specification.clean.layer-boundaries")).toBeDefined();
     expect(registry.get("pattern.clean.ports-and-adapters")).toBeDefined();
@@ -87,7 +94,32 @@ describe("Knowledge base resolution", () => {
     expect(registry.get("pattern.modular-monolith.application-composition-root")).toBeDefined();
     expect(registry.get("workflow.testing.greenfield")).toBeDefined();
     expect(registry.get("workflow.testing.brownfield")).toBeDefined();
+    expect(registry.get("workflow.architecture.discovery")).toBeDefined();
+    expect(registry.get("workflow.architecture.conformance-review")).toBeDefined();
+    expect(registry.get("glossary.architecture-core")).toBeDefined();
+    expect(registry.get("principle.microservices.service-autonomy")).toBeDefined();
+    expect(registry.get("rule.microservices.service-data-ownership")).toBeDefined();
+    expect(registry.get("specification.microservices.service-boundaries")).toBeDefined();
+    expect(registry.get("pattern.microservices.transactional-outbox")).toBeDefined();
+    expect(registry.get("anti-pattern.microservices.distributed-monolith")).toBeDefined();
     expect(registry.get("technology-profile.typescript.node")).toBeDefined();
+  });
+
+  it("keeps the supported architecture catalog aligned with applicable knowledge", () => {
+    const documentedArchitectures = new Set(
+      registry.list().flatMap(({ document }) => document.applicability.architectures ?? []),
+    );
+    const catalogArchitectures = ARCHITECTURE_CATALOG.map(({ id }) => id);
+
+    expect([...documentedArchitectures].sort()).toEqual([...catalogArchitectures].sort());
+
+    for (const architecture of ARCHITECTURE_CATALOG) {
+      expect(
+        registry
+          .list()
+          .some(({ document }) => document.applicability.architectures?.includes(architecture.id)),
+      ).toBe(true);
+    }
   });
 
   const scenarios: {
@@ -102,7 +134,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["typescript/node"],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 39,
+      expectedCount: 43,
     },
     {
       name: "modular monolith with TypeScript and brownfield",
@@ -111,7 +143,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["typescript/node"],
         projectLifecycle: "brownfield",
       },
-      expectedCount: 39,
+      expectedCount: 43,
     },
     {
       name: "microservices with TypeScript and greenfield",
@@ -120,7 +152,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["typescript/node"],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 6,
+      expectedCount: 43,
     },
     {
       name: "modular monolith with .NET and greenfield",
@@ -129,7 +161,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["dotnet/aspnet"],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 38,
+      expectedCount: 42,
     },
     {
       name: "modular monolith without technology profiles",
@@ -138,7 +170,7 @@ describe("Knowledge base resolution", () => {
         profiles: [],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 38,
+      expectedCount: 42,
     },
   ];
 
@@ -159,26 +191,43 @@ describe("Knowledge base resolution", () => {
           "rule.testing.deterministic-tests",
           "specification.testing.strategy",
           "workflow.testing.greenfield",
+          "workflow.architecture.discovery",
+          "workflow.architecture.conformance-review",
+          "specification.architecture.fitness-functions",
+          "glossary.architecture-core",
+          "principle.microservices.service-autonomy",
+          "rule.microservices.service-data-ownership",
+          "specification.microservices.service-boundaries",
+          "pattern.microservices.transactional-outbox",
+          "anti-pattern.microservices.distributed-monolith",
           "technology-profile.typescript.node",
         ]),
       );
       return;
     }
 
-    const registeredIds = registry.list().map(({ document }) => document.id);
-    const excludedWorkflow =
-      context.projectLifecycle === "greenfield"
-        ? "workflow.testing.brownfield"
-        : "workflow.testing.greenfield";
+    const expectedIds = registry
+      .list()
+      .filter(({ document }) => {
+        const applicability = document.applicability;
+        const matchesArchitecture =
+          applicability.architectures === undefined ||
+          applicability.architectures.length === 0 ||
+          applicability.architectures.includes(context.architecture);
+        const matchesProfile =
+          applicability.profiles === undefined ||
+          applicability.profiles.length === 0 ||
+          applicability.profiles.some((profile) => context.profiles.includes(profile));
+        const matchesLifecycle =
+          applicability.projectLifecycle === undefined ||
+          applicability.projectLifecycle.length === 0 ||
+          applicability.projectLifecycle.includes(context.projectLifecycle);
 
-    expect(resolvedIds).toEqual(
-      registeredIds.filter(
-        (id) =>
-          id !== excludedWorkflow &&
-          (id !== "technology-profile.typescript.node" ||
-            context.profiles.includes("typescript/node")),
-      ),
-    );
+        return matchesArchitecture && matchesProfile && matchesLifecycle;
+      })
+      .map(({ document }) => document.id);
+
+    expect(resolvedIds).toEqual(expectedIds);
   });
 
   it("includes all documents through direct applicability when the context matches", () => {
@@ -188,7 +237,7 @@ describe("Knowledge base resolution", () => {
       projectLifecycle: "greenfield",
     });
 
-    expect(result.documents).toHaveLength(39);
+    expect(result.documents).toHaveLength(43);
 
     for (const resolved of result.documents) {
       expect(resolved.reasons).toEqual(

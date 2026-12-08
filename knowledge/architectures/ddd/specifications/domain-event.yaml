@@ -52,6 +52,7 @@ references:
 applicability:
   architectures:
     - modular-monolith
+    - microservices
   profiles: []
   projectLifecycle:
     - greenfield

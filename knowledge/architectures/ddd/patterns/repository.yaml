@@ -1,4 +1,3 @@
-
 id: pattern.ddd.repository
 kind: pattern
 title: Repository
@@ -28,6 +27,7 @@ references:
 applicability:
   architectures:
     - modular-monolith
+    - microservices
   profiles: []
   projectLifecycle:
     - greenfield

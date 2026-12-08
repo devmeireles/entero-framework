@@ -1,4 +1,3 @@
-
 id: anti-pattern.ddd.anemic-domain-model
 kind: anti-pattern
 title: Anemic Domain Model
@@ -36,6 +35,7 @@ references:
 applicability:
   architectures:
     - modular-monolith
+    - microservices
   profiles: []
   projectLifecycle:
     - greenfield

@@ -1,4 +1,3 @@
-
 id: anti-pattern.ddd.generic-repository
 kind: anti-pattern
 title: Generic Repository
@@ -36,6 +35,7 @@ references:
 applicability:
   architectures:
     - modular-monolith
+    - microservices
   profiles: []
   projectLifecycle:
     - greenfield

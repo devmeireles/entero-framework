@@ -17,6 +17,12 @@ Run the CLI:
 pnpm entero --help
 ```
 
+For consumer-project setup and the complete `init` → `validate` → `generate`
+workflow, start with the [Getting Started guide](./docs/usage/getting-started.md).
+The currently supported architectures are
+[`modular-monolith`](./docs/architecture/supported-architectures.md) and
+`microservices`; the only technology profile is `typescript/node`.
+
 Build:
 
 ```bash
@@ -29,18 +35,26 @@ Run tests:
 pnpm test
 ```
 
+## Documentation
+
+See the [documentation index](./docs/README.md) for setup, usage, supported
+architectures, architecture workflows, the glossary, and ADR guidance.
+
 ## Generate provider instructions
 
-Generate the resolved architecture knowledge for a configured consumer project:
+Run from the consumer project root using the CLI from your Entero checkout:
 
 ```bash
-pnpm entero generate
-pnpm entero generate --adapter agents-md
-pnpm entero generate --adapter codex
-pnpm entero generate --adapter copilot
-pnpm entero generate --adapter claude
-pnpm entero generate --adapter generic --output .entero/generated
+/path/to/entero-framework/bin/entero generate
+/path/to/entero-framework/bin/entero generate --adapter agents-md
+/path/to/entero-framework/bin/entero generate --adapter codex
+/path/to/entero-framework/bin/entero generate --adapter copilot
+/path/to/entero-framework/bin/entero generate --adapter claude
+/path/to/entero-framework/bin/entero generate --adapter generic --output .entero/generated
 ```
+
+See the [Getting Started guide](./docs/usage/getting-started.md) for setup,
+initialization, validation, and safe regeneration details.
 
 Adapter output paths:
 

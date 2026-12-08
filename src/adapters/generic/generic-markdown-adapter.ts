@@ -1,5 +1,6 @@
 import type { AntiPattern } from "../../knowledge/anti-pattern.js";
 import type { KnowledgeDocument } from "../../core/knowledge-document.js";
+import type { Glossary } from "../../knowledge/glossary.js";
 import type { Pattern } from "../../knowledge/pattern.js";
 import type { Principle } from "../../knowledge/principle.js";
 import type { Rule } from "../../knowledge/rule.js";
@@ -10,13 +11,21 @@ import type { ResolutionResult } from "../../resolver/contracts/resolution-resul
 import type { GeneratedArtifact } from "../../generator/contracts/generated-artifact.js";
 import type { GeneratorAdapter } from "../../generator/contracts/generator-adapter.js";
 import { formatWorkflowMarkdown, requireWorkflow } from "../core/workflow-formatting.js";
+import { formatGlossaryMarkdown, requireGlossary } from "../core/glossary-formatting.js";
 import {
   formatTechnologyProfileMarkdown,
   requireTechnologyProfile,
 } from "../core/technology-profile-formatting.js";
 
 type SupportedKnowledgeDocument =
-  Principle | Rule | Specification | Pattern | AntiPattern | Workflow | TechnologyProfile;
+  | Principle
+  | Rule
+  | Specification
+  | Pattern
+  | AntiPattern
+  | Workflow
+  | Glossary
+  | TechnologyProfile;
 
 function formatList(items: readonly string[]): string {
   if (items.length === 0) {
@@ -102,6 +111,9 @@ function narrowDocument(document: KnowledgeDocument): SupportedKnowledgeDocument
       break;
     case "workflow":
       requireWorkflow(document, "Generic Markdown");
+      break;
+    case "glossary":
+      requireGlossary(document, "Generic Markdown");
       break;
     case "technology-profile":
       requireTechnologyProfile(document, "Generic Markdown");
@@ -231,6 +243,8 @@ function formatDocument(document: SupportedKnowledgeDocument): string {
       ].join("\n");
     case "workflow":
       return formatWorkflowMarkdown(document);
+    case "glossary":
+      return formatGlossaryMarkdown(document);
     case "technology-profile":
       return formatTechnologyProfileMarkdown(document);
   }
@@ -242,6 +256,7 @@ const sections = [
   { kind: "specification", title: "Specifications" },
   { kind: "pattern", title: "Patterns" },
   { kind: "anti-pattern", title: "Anti-patterns" },
+  { kind: "glossary", title: "Glossary" },
   { kind: "technology-profile", title: "Technology Profiles" },
   { kind: "workflow", title: "Workflows" },
 ] as const;

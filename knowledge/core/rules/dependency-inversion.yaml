@@ -1,4 +1,3 @@
-
 id: rule.clean.dependency-inversion
 kind: rule
 title: Dependency Inversion at Boundaries
@@ -26,6 +25,7 @@ references:
 applicability:
   architectures:
     - modular-monolith
+    - microservices
   profiles: []
   projectLifecycle:
     - greenfield

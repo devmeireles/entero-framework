@@ -1,0 +1,50 @@
+id: pattern.microservices.transactional-outbox
+kind: pattern
+title: Transactional Outbox
+version: 1.0.0
+status: active
+intent: >
+  Reliably publish an integration message that corresponds to a committed
+  local state change without requiring a distributed transaction.
+context: >
+  A service owns its data and must notify other services after changing that
+  data. The local database transaction and remote message broker cannot be
+  committed atomically through a single local transaction.
+problem: >
+  Publishing before the database commit can announce a change that later rolls
+  back. Publishing after commit can lose the message if the process fails
+  between the commit and the publish.
+solution: >
+  Persist the business state change and an outgoing message record in the same
+  local transaction. A separate publisher reads pending records, publishes
+  them, and marks them delivered. Consumers handle duplicate delivery
+  idempotently; retention and retry behavior are explicit.
+consequences:
+  - The state change and intent to publish are committed atomically within one service-owned store.
+  - Delivery is normally at least once, so consumers must tolerate duplicate messages.
+  - The service must operate and monitor pending-message processing and recover stuck records.
+  - The outbox does not make a multi-service workflow atomic or remove the need for compensation.
+implementationGuidance:
+  - Keep the outbox record in the same transactional boundary as the owned business state.
+  - Give each message a stable identifier and include the contract version and correlation information needed by consumers.
+  - Make retries bounded or observable and define how poison messages are investigated and replayed.
+  - Record delivery age, retry count, and backlog so an unhealthy publisher is detectable.
+  - Add tests for commit rollback, publisher interruption, retries, and duplicate consumer delivery.
+  - Use the pattern only when reliable publication is required; do not introduce a broker for in-process communication without a real distributed boundary.
+references:
+  - id: specification.microservices.service-boundaries
+    relationship: related-to
+  - id: specification.ddd.integration-event
+    relationship: related-to
+applicability:
+  architectures:
+    - microservices
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - microservices
+  - integration-events
+  - messaging
+  - reliability

@@ -25,6 +25,7 @@ const DOCUMENT_KINDS = new Set<KnowledgeDocumentKind>([
   "pattern",
   "anti-pattern",
   "adr",
+  "glossary",
   "workflow",
   "technology-profile",
 ]);

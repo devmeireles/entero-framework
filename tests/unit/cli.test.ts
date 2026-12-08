@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { initializeProject, runCli } from "../../src/cli/cli.js";
@@ -60,8 +60,6 @@ describe("Entero CLI initialization", () => {
         "modular-monolith",
         "--profile",
         "typescript/node",
-        "--profile",
-        "typescript/next",
         "--lifecycle",
         "brownfield",
       ],
@@ -74,36 +72,114 @@ describe("Entero CLI initialization", () => {
       project: {
         name: "billing-service",
       },
-      profiles: ["typescript/node", "typescript/next"],
+      profiles: ["typescript/node"],
       projectLifecycle: "brownfield",
     });
   });
 
-  it("accepts repeatable profiles through the CLI parser", async () => {
+  it("accepts a supported technology profile through the CLI", async () => {
     const directory = await createTemporaryDirectory();
 
     await expect(
-      runCli(
-        [
-          "init",
-          "--profile",
-          "typescript/node",
-          "--profile",
-          "typescript/next",
-          "--lifecycle",
-          "brownfield",
-        ],
-        directory,
-      ),
+      runCli(["init", "--profile", "typescript/node", "--lifecycle", "brownfield"], directory),
     ).resolves.toBe(0);
 
     const manifestContent = await readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8");
 
     expect(parse(manifestContent)).toMatchObject({
-      profiles: ["typescript/node", "typescript/next"],
+      profiles: ["typescript/node"],
       projectLifecycle: "brownfield",
     });
   });
+
+  it("rejects an unsupported profile during initialization before creating a Manifest", async () => {
+    const directory = await createTemporaryDirectory();
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["init", "--profile", "typescript/next"], directory)).resolves.toBe(1);
+
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "Unsupported technology profile(s): typescript/next. Supported profiles: typescript/node.",
+      ),
+    );
+    await expect(readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8")).rejects.toThrow(
+      "ENOENT",
+    );
+  });
+
+  it("rejects an unsupported architecture during initialization before creating a Manifest", async () => {
+    const directory = await createTemporaryDirectory();
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["init", "--architecture", "event-driven"], directory)).resolves.toBe(1);
+
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'Unsupported architecture "event-driven". Supported architectures: modular-monolith, microservices.',
+      ),
+    );
+    await expect(readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8")).rejects.toThrow(
+      "ENOENT",
+    );
+  });
+
+  it.each(["validate", "generate"])(
+    "rejects an unsupported profile during %s, even when a supported profile is also selected",
+    async (command) => {
+      const directory = await createTemporaryDirectory();
+      const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+      await initializeProject([], directory);
+      await writeFile(
+        resolve(directory, ".entero", "manifest.yaml"),
+        stringify({
+          manifestVersion: 1,
+          project: { name: "unsupported-profile-project" },
+          architecture: "modular-monolith",
+          profiles: ["typescript/node", "typescript/next"],
+          projectLifecycle: "greenfield",
+        }),
+        "utf8",
+      );
+
+      await expect(runCli([command], directory)).resolves.toBe(1);
+
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "Unsupported technology profile(s): typescript/next. Supported profiles: typescript/node.",
+        ),
+      );
+    },
+  );
+
+  it.each(["validate", "generate"])(
+    "rejects an unsupported architecture during %s",
+    async (command) => {
+      const directory = await createTemporaryDirectory();
+      const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+      await initializeProject([], directory);
+      await writeFile(
+        resolve(directory, ".entero", "manifest.yaml"),
+        stringify({
+          manifestVersion: 1,
+          project: { name: "unsupported-architecture-project" },
+          architecture: "event-driven",
+          profiles: [],
+          projectLifecycle: "greenfield",
+        }),
+        "utf8",
+      );
+
+      await expect(runCli([command], directory)).resolves.toBe(1);
+      expect(error).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'Unsupported architecture "event-driven". Supported architectures: modular-monolith, microservices.',
+        ),
+      );
+    },
+  );
 
   it("does not overwrite an existing Manifest", async () => {
     const directory = await createTemporaryDirectory();
@@ -202,6 +278,16 @@ describe("Entero CLI command dispatch", () => {
     );
     await expect(readFile(generatedPath, "utf8")).resolves.toContain(
       "Greenfield Feature Testing Workflow",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Architecture Discovery and Blueprint Workflow",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Shape Technical and Data Boundaries",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain("## Glossary");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "**Bounded Context:** A boundary within which",
     );
     await expect(readFile(generatedPath, "utf8")).resolves.not.toContain("Technology Profiles");
     await expect(readFile(generatedPath, "utf8")).resolves.toContain(

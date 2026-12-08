@@ -6,6 +6,7 @@ export type KnowledgeDocumentKind =
   | "anti-pattern"
   | "adr"
   | "workflow"
+  | "glossary"
   | "technology-profile";
 
 export type KnowledgeDocumentStatus = "draft" | "active" | "deprecated";

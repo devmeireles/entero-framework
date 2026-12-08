@@ -1,0 +1,49 @@
+id: specification.microservices.service-boundaries
+kind: specification
+title: Microservice Boundaries and Contracts
+version: 1.0.0
+status: active
+objective: >
+  Define independently deployable service boundaries that preserve business
+  ownership and make remote communication, data consistency, and operational
+  responsibility explicit.
+requirements:
+  - Each service must own a cohesive business capability and the domain behavior that governs it.
+  - Service boundaries must align with identified domain or organizational ownership rather than technical layers.
+  - Each service must own its authoritative data and expose required capabilities through explicit network contracts.
+  - Consumers must not import another service's private implementation or directly access its private storage.
+  - API and event contracts must define compatibility expectations and the process for evolving consumers.
+  - Callers must account for timeouts, partial failure, retries, duplicate delivery, and idempotency where those conditions apply.
+  - Cross-service workflows must define consistency expectations, coordination, recovery, and compensation instead of assuming a shared transaction.
+  - Services must expose enough logs, metrics, and traces to identify the service and contract involved in a failed workflow.
+  - Independent deployment must be a demonstrated requirement; a logical boundary alone does not require a separate service.
+acceptanceCriteria:
+  - A service catalog identifies each service's business capability, accountable owner, data ownership, and published contracts.
+  - No service has credentials or code paths that allow direct access to another service's private data store.
+  - Contract changes are checked against known consumers before release.
+  - Automated tests verify the compatibility and failure behavior of important service contracts.
+  - Cross-service workflows document their consistency model and recovery behavior.
+  - Operational evidence can trace a representative request across the services it uses.
+  - Each service can be built, released, and rolled back without requiring an unrelated service release, except where an explicit ADR records a temporary constraint.
+  - A proposed service split has a documented autonomy or operational driver and a comparison with retaining the boundary in one deployable application.
+references:
+  - id: principle.microservices.service-autonomy
+    relationship: implements
+  - id: rule.microservices.service-data-ownership
+    relationship: related-to
+  - id: specification.ddd.context-mapping
+    relationship: related-to
+  - id: specification.ddd.integration-event
+    relationship: related-to
+tags:
+  - microservices
+  - service-boundaries
+  - service-contracts
+  - distributed-systems
+applicability:
+  architectures:
+    - microservices
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield

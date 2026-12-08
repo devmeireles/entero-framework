@@ -1,0 +1,39 @@
+id: specification.architecture.fitness-functions
+kind: specification
+title: Architecture Fitness Functions
+version: 1.0.0
+status: active
+objective: >
+  Turn important architecture constraints into repeatable checks with clear
+  scope, pass criteria, evidence, and ownership.
+requirements:
+  - Each architectural MUST and each high-risk SHOULD must identify a verification method or a documented reason it cannot currently be checked.
+  - Each fitness function must name the constraint, scope, measurable threshold or invariant, execution frequency, owner, and evidence location.
+  - Structural constraints such as dependency direction, module ownership, and contract compatibility should use automated checks when the project tooling can evaluate them reliably.
+  - Checks must distinguish compliant and violating examples and must fail when the stated constraint is broken.
+  - A check must not silently convert an unknown, missing, or failed result into a pass.
+  - Review-based checks must identify a reviewer role and cadence and must not be presented as automated enforcement.
+  - Exceptions must state their scope, owner, expiry or review condition, and approved ADR.
+  - Runtime quality attributes must use observable indicators and agreed targets rather than vague claims.
+  - Architecture checks must be maintained as boundaries, contracts, and system risks evolve.
+acceptanceCriteria:
+  - A project architecture blueprint maps each high-risk architecture constraint to a check or an explicitly owned gap.
+  - Every automated check has a reproducible command or CI job and an unambiguous pass/fail result.
+  - A violating fixture or representative change demonstrates that each automated structural check fails.
+  - The check report identifies the violated constraint and the affected scope.
+  - Manual reviews record reviewer, date, evidence, and follow-up for any nonconformity.
+  - No architecture exception is treated as accepted without an approved and current ADR.
+references:
+  - id: specification.modular-monolith.module-boundaries
+    relationship: related-to
+  - id: specification.microservices.service-boundaries
+    relationship: related-to
+tags:
+  - architecture
+  - fitness-functions
+  - validation
+  - governance
+applicability:
+  projectLifecycle:
+    - greenfield
+    - brownfield

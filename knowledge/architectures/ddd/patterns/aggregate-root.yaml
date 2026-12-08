@@ -1,4 +1,3 @@
-
 id: pattern.ddd.aggregate-root
 kind: pattern
 title: Aggregate Root
@@ -27,6 +26,7 @@ references:
 applicability:
   architectures:
     - modular-monolith
+    - microservices
   profiles: []
   projectLifecycle:
     - greenfield

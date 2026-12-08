@@ -1,0 +1,36 @@
+id: rule.microservices.service-data-ownership
+kind: rule
+title: Microservice Data Ownership
+version: 1.0.0
+status: active
+classification: MUST
+scope:
+  - services
+  - persistence
+  - integration
+description: >
+  A service must be the sole writer and authoritative owner of its domain
+  state. Other services must use its published API or event contracts instead
+  of reading or mutating its private storage.
+rationale: >
+  Shared database access couples service releases, leaks internal models, and
+  makes independent evolution and failure recovery unreliable.
+references:
+  - id: principle.microservices.service-autonomy
+    relationship: implements
+  - id: specification.microservices.service-boundaries
+    relationship: related-to
+  - id: rule.ddd.bounded-context-isolation
+    relationship: related-to
+applicability:
+  architectures:
+    - microservices
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - microservices
+  - data-ownership
+  - persistence
+  - service-boundaries

@@ -1,0 +1,41 @@
+id: principle.microservices.service-autonomy
+kind: principle
+title: Service Autonomy Follows Business Boundaries
+version: 1.0.0
+status: active
+statement: >
+  A service boundary must represent a cohesive business capability and a
+  meaningful ownership boundary, not a technical layer or an arbitrary code
+  partition.
+description: >
+  Microservices make selected business boundaries independently deployable and
+  operable. Each network boundary also introduces contract evolution,
+  distributed failure, latency, observability, and data-consistency costs.
+  Service decomposition is justified when those costs are outweighed by
+  concrete autonomy needs.
+rationale: >
+  Aligning service ownership with domain boundaries allows teams to evolve
+  models and release services independently while avoiding a distributed
+  monolith whose components remain tightly coupled.
+implications:
+  - Identify bounded contexts and capability ownership before choosing service boundaries.
+  - Require a concrete driver such as independent release, scaling, operational ownership, or a security boundary for each separately deployed service.
+  - Keep a boundary in a modular monolith when independent deployment is not worth its operational and consistency costs.
+  - Make remote contracts, failure behavior, and data ownership explicit.
+references:
+  - id: principle.ddd.bounded-contexts
+    relationship: implements
+  - id: specification.ddd.context-mapping
+    relationship: related-to
+applicability:
+  architectures:
+    - microservices
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - microservices
+  - service-boundaries
+  - autonomy
+  - domain-driven-design

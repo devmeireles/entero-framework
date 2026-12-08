@@ -1,0 +1,75 @@
+id: workflow.architecture.discovery
+kind: workflow
+title: Architecture Discovery and Blueprint Workflow
+version: 1.0.0
+status: active
+objective: >
+  Establish and maintain an explicit architecture baseline that connects
+  business capabilities, domain boundaries, technical boundaries, quality
+  attributes, and approved decisions.
+trigger: >
+  Use when starting a project, making a significant architectural change, or
+  reviewing a system whose current boundaries and constraints are unclear.
+phases:
+  - id: frame-the-system
+    title: Frame the System and Its Drivers
+    objective: Agree on the system's purpose, scope, stakeholders, and constraints before selecting structures.
+    activities:
+      - Record the system's goals, non-goals, users, external actors, and important integrations.
+      - Identify measurable quality attributes, operational constraints, regulatory concerns, and known risks.
+      - For brownfield work, distinguish observed current behavior and constraints from the desired target state.
+    completionCriteria:
+      - System scope, stakeholders, and external dependencies are explicit.
+      - Important quality attributes and constraints are prioritized and testable where possible.
+  - id: discover-domain-boundaries
+    title: Discover Domain Boundaries
+    objective: Describe the business model and identify candidate boundaries from domain language and responsibility.
+    activities:
+      - Identify core business capabilities, important workflows, and the domain concepts used by stakeholders.
+      - Record terms that vary by context and identify candidate Bounded Contexts with their responsibilities.
+      - Map relationships between contexts, including ownership, direction of influence, and required translations.
+    completionCriteria:
+      - Each candidate context has a defined purpose and vocabulary.
+      - Context relationships and unresolved ownership questions are visible.
+  - id: shape-technical-boundaries
+    title: Shape Technical and Data Boundaries
+    objective: Translate domain boundaries into enforceable application and deployment structures.
+    activities:
+      - Assign each capability, domain model, data set, and public contract to an owning boundary.
+      - Define allowed dependencies, cross-boundary interaction contracts, and consistency requirements.
+      - Select a proportionate deployment topology and identify which boundaries are logical versus independently deployable.
+      - Identify architecture rules that can be checked through module visibility, build tooling, or architecture tests.
+    completionCriteria:
+      - Ownership of domain behavior, data, and contracts is explicit.
+      - Dependencies and interaction mechanisms are documented without assuming that every boundary requires a service.
+      - Important architectural constraints have a proposed enforcement mechanism or a recorded limitation.
+  - id: record-and-review-decisions
+    title: Record and Review Decisions
+    objective: Make consequential choices and exceptions reviewable and traceable.
+    activities:
+      - Compare viable options against the system's drivers and document consequential choices as ADRs.
+      - Record assumptions, trade-offs, consequences, and conditions that would trigger reconsideration.
+      - Review the architecture blueprint with the responsible stakeholders and update it when approved decisions change.
+    completionCriteria:
+      - Significant decisions and exceptions have an owner, rationale, and review status.
+      - The architecture blueprint reflects approved decisions and identifies unresolved questions.
+completionCriteria:
+  - The system context, prioritized quality attributes, domain boundaries, and technical ownership are documented.
+  - Architectural dependencies, data ownership, and deployment assumptions are explicit.
+  - Significant decisions are recorded and the architecture baseline has stakeholder approval.
+references:
+  - id: principle.ddd.bounded-contexts
+    relationship: implements
+  - id: specification.modular-monolith.module-boundaries
+    relationship: related-to
+  - id: specification.clean.layer-boundaries
+    relationship: related-to
+applicability:
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - architecture
+  - discovery
+  - domain-driven-design
+  - modularity

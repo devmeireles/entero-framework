@@ -1,0 +1,123 @@
+id: glossary.architecture-core
+kind: glossary
+title: Architecture and DDD Glossary
+version: 1.0.0
+status: active
+summary: >
+  Shared definitions for the architecture, domain-modeling, decision, and
+  validation terms used by Entero guidance.
+terms:
+  - term: Aggregate
+    definition: A consistency boundary that groups domain objects and protects invariants through a designated root.
+    relatedTerms:
+      - Aggregate Root
+      - Domain Invariant
+  - term: Aggregate Root
+    definition: The externally addressable entity through which an Aggregate's state changes are controlled.
+    relatedTerms:
+      - Aggregate
+      - Repository
+  - term: Architecture Decision Record
+    definition: A versioned project record that captures a consequential architecture decision, its context, alternatives, consequences, and approval status.
+    relatedTerms:
+      - Architecture Blueprint
+      - Architecture Fitness Function
+  - term: Architecture Blueprint
+    definition: A concise, reviewable summary of a system's purpose, boundaries, quality attributes, deployment assumptions, rules, decisions, risks, and open questions.
+    relatedTerms:
+      - Architecture Decision Record
+      - Bounded Context
+  - term: Architecture Fitness Function
+    definition: A repeatable automated or review-based check with a defined scope, pass criterion, owner, cadence, and evidence.
+    relatedTerms:
+      - Architecture Decision Record
+      - Architecture Blueprint
+  - term: Bounded Context
+    definition: A boundary within which a domain model and its language have consistent, explicitly owned meanings.
+    relatedTerms:
+      - Context Map
+      - Ubiquitous Language
+  - term: Clean Architecture
+    definition: An approach to organizing software so that source dependencies point toward policies and domain behavior rather than external details.
+    relatedTerms:
+      - Port
+      - Adapter
+  - term: Context Map
+    definition: A view of Bounded Contexts and the relationships, ownership, and translation required between them.
+    relatedTerms:
+      - Bounded Context
+      - Integration Event
+  - term: Domain-Driven Design
+    definition: An approach to software design that centers the implementation on a shared understanding and explicit model of the business domain.
+    relatedTerms:
+      - Bounded Context
+      - Aggregate
+      - Ubiquitous Language
+  - term: Domain Event
+    definition: A fact that something meaningful has happened within a domain model, named in the model's language and meaningful to its owning context.
+    relatedTerms:
+      - Integration Event
+  - term: Domain Invariant
+    definition: A business condition that must remain true for the domain model to be valid.
+    relatedTerms:
+      - Aggregate
+      - Aggregate Root
+  - term: Integration Event
+    definition: A published contract that communicates a committed fact across a context or service boundary; it is not the same as an internal Domain Event.
+    relatedTerms:
+      - Domain Event
+      - Context Map
+  - term: Microservices
+    definition: An architecture in which selected business capabilities are independently deployable services with explicit network contracts, operational ownership, and data ownership.
+    relatedTerms:
+      - Modular Monolith
+      - Architecture Fitness Function
+  - term: Modular Monolith
+    definition: One deployable application composed of modules with explicit business responsibilities, public contracts, and protected internal data and implementation.
+    relatedTerms:
+      - Microservices
+      - Bounded Context
+  - term: Module
+    definition: A logical implementation boundary that owns a cohesive responsibility; a module is not necessarily a separate process or deployment.
+    relatedTerms:
+      - Modular Monolith
+      - Microservices
+  - term: Port
+    definition: An abstraction that expresses a capability required or provided by an application or domain boundary without naming a specific external implementation.
+    relatedTerms:
+      - Adapter
+      - Clean Architecture
+  - term: Adapter
+    definition: An implementation that connects a Port to an external mechanism such as a database, transport, framework, or provider.
+    relatedTerms:
+      - Port
+      - Clean Architecture
+  - term: Technology Profile
+    definition: Registered guidance for a technology stack, selected independently from the architecture model.
+    relatedTerms:
+      - Modular Monolith
+      - Microservices
+  - term: Ubiquitous Language
+    definition: The shared, context-specific vocabulary used by domain experts and the team when discussing and modeling a Bounded Context.
+    relatedTerms:
+      - Bounded Context
+      - Domain-Driven Design
+  - term: Workflow
+    definition: An ordered, repeatable process with activities and observable completion criteria for a development or architecture task.
+    relatedTerms:
+      - Architecture Blueprint
+      - Architecture Fitness Function
+references:
+  - id: principle.ddd.bounded-contexts
+    relationship: related-to
+  - id: specification.architecture.fitness-functions
+    relationship: related-to
+  - id: specification.microservices.service-boundaries
+    relationship: related-to
+  - id: workflow.architecture.discovery
+    relationship: related-to
+applicability: {}
+tags:
+  - glossary
+  - architecture
+  - ddd

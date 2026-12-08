@@ -1,4 +1,5 @@
 import type { AntiPattern } from "../../knowledge/anti-pattern.js";
+import type { Glossary } from "../../knowledge/glossary.js";
 import type { KnowledgeDocument } from "../../core/knowledge-document.js";
 import type { Pattern } from "../../knowledge/pattern.js";
 import type { Principle } from "../../knowledge/principle.js";
@@ -14,13 +15,25 @@ import {
   requireWorkflow,
 } from "./workflow-formatting.js";
 import {
+  formatGlossaryInstructionDetails,
+  formatGlossaryInstructionSummary,
+  requireGlossary,
+} from "./glossary-formatting.js";
+import {
   formatTechnologyProfileInstructionDetails,
   formatTechnologyProfileInstructionSummary,
   requireTechnologyProfile,
 } from "./technology-profile-formatting.js";
 
 type SupportedKnowledgeDocument =
-  Principle | Rule | Specification | Pattern | AntiPattern | Workflow | TechnologyProfile;
+  | Principle
+  | Rule
+  | Specification
+  | Pattern
+  | AntiPattern
+  | Workflow
+  | Glossary
+  | TechnologyProfile;
 
 function requireString(document: KnowledgeDocument, field: string): string {
   if (!(field in document) || typeof document[field as keyof KnowledgeDocument] !== "string") {
@@ -80,6 +93,9 @@ function narrowDocument(
     case "workflow":
       requireWorkflow(document, adapterId);
       break;
+    case "glossary":
+      requireGlossary(document, adapterId);
+      break;
     case "technology-profile":
       requireTechnologyProfile(document, adapterId);
       break;
@@ -104,6 +120,8 @@ function formatDocument(document: SupportedKnowledgeDocument): string {
       return `- **Avoid ${document.title}:** ${document.description}`;
     case "workflow":
       return formatWorkflowInstructionSummary(document);
+    case "glossary":
+      return formatGlossaryInstructionSummary(document);
     case "technology-profile":
       return formatTechnologyProfileInstructionSummary(document);
   }
@@ -136,6 +154,8 @@ function formatDetails(document: SupportedKnowledgeDocument): readonly string[] 
       ];
     case "workflow":
       return formatWorkflowInstructionDetails(document);
+    case "glossary":
+      return formatGlossaryInstructionDetails(document);
     case "technology-profile":
       return formatTechnologyProfileInstructionDetails(document);
   }
@@ -167,6 +187,7 @@ export function formatProviderMarkdown(
     { kind: "specification", title: "Specifications" },
     { kind: "pattern", title: "Patterns" },
     { kind: "anti-pattern", title: "Anti-patterns" },
+    { kind: "glossary", title: "Glossary" },
     { kind: "technology-profile", title: "Technology Profiles" },
     { kind: "workflow", title: "Workflows" },
   ] as const;

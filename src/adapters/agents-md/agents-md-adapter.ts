@@ -1,4 +1,5 @@
 import type { AntiPattern } from "../../knowledge/anti-pattern.js";
+import type { Glossary } from "../../knowledge/glossary.js";
 import type { KnowledgeDocument } from "../../core/knowledge-document.js";
 import type { Pattern } from "../../knowledge/pattern.js";
 import type { Principle } from "../../knowledge/principle.js";
@@ -15,13 +16,25 @@ import {
   requireWorkflow,
 } from "../core/workflow-formatting.js";
 import {
+  formatGlossaryInstructionDetails,
+  formatGlossaryInstructionSummary,
+  requireGlossary,
+} from "../core/glossary-formatting.js";
+import {
   formatTechnologyProfileInstructionDetails,
   formatTechnologyProfileInstructionSummary,
   requireTechnologyProfile,
 } from "../core/technology-profile-formatting.js";
 
 type SupportedKnowledgeDocument =
-  Principle | Rule | Specification | Pattern | AntiPattern | Workflow | TechnologyProfile;
+  | Principle
+  | Rule
+  | Specification
+  | Pattern
+  | AntiPattern
+  | Workflow
+  | Glossary
+  | TechnologyProfile;
 
 function requireString(document: KnowledgeDocument, field: string): string {
   if (!(field in document) || typeof document[field as keyof KnowledgeDocument] !== "string") {
@@ -78,6 +91,9 @@ function narrowDocument(document: KnowledgeDocument): SupportedKnowledgeDocument
     case "workflow":
       requireWorkflow(document, "AGENTS.md");
       break;
+    case "glossary":
+      requireGlossary(document, "AGENTS.md");
+      break;
     case "technology-profile":
       requireTechnologyProfile(document, "AGENTS.md");
       break;
@@ -102,6 +118,8 @@ function formatDocument(document: SupportedKnowledgeDocument): string {
       return `- **Avoid ${document.title}:** ${document.description}`;
     case "workflow":
       return formatWorkflowInstructionSummary(document);
+    case "glossary":
+      return formatGlossaryInstructionSummary(document);
     case "technology-profile":
       return formatTechnologyProfileInstructionSummary(document);
   }
@@ -134,6 +152,8 @@ function formatDetails(document: SupportedKnowledgeDocument): readonly string[] 
       ];
     case "workflow":
       return formatWorkflowInstructionDetails(document);
+    case "glossary":
+      return formatGlossaryInstructionDetails(document);
     case "technology-profile":
       return formatTechnologyProfileInstructionDetails(document);
   }
@@ -164,6 +184,7 @@ export class AgentsMdAdapter implements GeneratorAdapter {
       { kind: "specification", title: "Specifications" },
       { kind: "pattern", title: "Patterns" },
       { kind: "anti-pattern", title: "Anti-patterns" },
+      { kind: "glossary", title: "Glossary" },
       { kind: "technology-profile", title: "Technology Profiles" },
       { kind: "workflow", title: "Workflows" },
     ] as const;

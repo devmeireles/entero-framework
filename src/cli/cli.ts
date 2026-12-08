@@ -59,10 +59,14 @@ function createProgram(workingDirectory: string): Command {
       .command("init")
       .description("Initialize Entero in the current project")
       .option("--name <name>", "Project name")
-      .option("--architecture <name>", "Architecture", "modular-monolith")
+      .option(
+        "--architecture <name>",
+        "Supported architecture: modular-monolith or microservices",
+        "modular-monolith",
+      )
       .option(
         "--profile <name>",
-        "Technology profile (repeatable)",
+        "Registered technology profile (repeatable)",
         (value: string, previous: string[]) => [...previous, value],
         [],
       )

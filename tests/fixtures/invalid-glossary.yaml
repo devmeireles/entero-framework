@@ -1,0 +1,15 @@
+id: glossary.invalid
+kind: glossary
+title: Invalid Glossary
+version: 1.0.0
+status: active
+summary: A glossary with duplicate terms.
+terms:
+  - term: Bounded Context
+    definition: A domain boundary.
+  - term: " bounded context "
+    definition: The same term with different casing and spacing.
+references: []
+applicability: {}
+tags:
+  - glossary

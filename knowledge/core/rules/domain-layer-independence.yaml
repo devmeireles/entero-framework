@@ -1,4 +1,3 @@
-
 id: rule.domain.no-framework-dependencies
 kind: rule
 title: Domain Layer Independence
@@ -23,6 +22,7 @@ references:
 applicability:
   architectures:
     - modular-monolith
+    - microservices
   profiles: []
   projectLifecycle:
     - greenfield
