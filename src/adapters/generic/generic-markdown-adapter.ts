@@ -4,14 +4,19 @@ import type { Pattern } from "../../knowledge/pattern.js";
 import type { Principle } from "../../knowledge/principle.js";
 import type { Rule } from "../../knowledge/rule.js";
 import type { Specification } from "../../knowledge/specification.js";
+import type { TechnologyProfile } from "../../knowledge/technology-profile.js";
 import type { Workflow } from "../../knowledge/workflow.js";
 import type { ResolutionResult } from "../../resolver/contracts/resolution-result.js";
 import type { GeneratedArtifact } from "../../generator/contracts/generated-artifact.js";
 import type { GeneratorAdapter } from "../../generator/contracts/generator-adapter.js";
 import { formatWorkflowMarkdown, requireWorkflow } from "../core/workflow-formatting.js";
+import {
+  formatTechnologyProfileMarkdown,
+  requireTechnologyProfile,
+} from "../core/technology-profile-formatting.js";
 
 type SupportedKnowledgeDocument =
-  Principle | Rule | Specification | Pattern | AntiPattern | Workflow;
+  Principle | Rule | Specification | Pattern | AntiPattern | Workflow | TechnologyProfile;
 
 function formatList(items: readonly string[]): string {
   if (items.length === 0) {
@@ -97,6 +102,9 @@ function narrowDocument(document: KnowledgeDocument): SupportedKnowledgeDocument
       break;
     case "workflow":
       requireWorkflow(document, "Generic Markdown");
+      break;
+    case "technology-profile":
+      requireTechnologyProfile(document, "Generic Markdown");
       break;
     default:
       throw new Error(`Generic adapter does not support document kind "${document.kind}".`);
@@ -223,6 +231,8 @@ function formatDocument(document: SupportedKnowledgeDocument): string {
       ].join("\n");
     case "workflow":
       return formatWorkflowMarkdown(document);
+    case "technology-profile":
+      return formatTechnologyProfileMarkdown(document);
   }
 }
 
@@ -232,6 +242,7 @@ const sections = [
   { kind: "specification", title: "Specifications" },
   { kind: "pattern", title: "Patterns" },
   { kind: "anti-pattern", title: "Anti-patterns" },
+  { kind: "technology-profile", title: "Technology Profiles" },
   { kind: "workflow", title: "Workflows" },
 ] as const;
 

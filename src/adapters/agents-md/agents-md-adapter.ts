@@ -4,6 +4,7 @@ import type { Pattern } from "../../knowledge/pattern.js";
 import type { Principle } from "../../knowledge/principle.js";
 import type { Rule } from "../../knowledge/rule.js";
 import type { Specification } from "../../knowledge/specification.js";
+import type { TechnologyProfile } from "../../knowledge/technology-profile.js";
 import type { Workflow } from "../../knowledge/workflow.js";
 import type { ResolutionResult } from "../../resolver/contracts/resolution-result.js";
 import type { GeneratedArtifact } from "../../generator/contracts/generated-artifact.js";
@@ -13,9 +14,14 @@ import {
   formatWorkflowInstructionSummary,
   requireWorkflow,
 } from "../core/workflow-formatting.js";
+import {
+  formatTechnologyProfileInstructionDetails,
+  formatTechnologyProfileInstructionSummary,
+  requireTechnologyProfile,
+} from "../core/technology-profile-formatting.js";
 
 type SupportedKnowledgeDocument =
-  Principle | Rule | Specification | Pattern | AntiPattern | Workflow;
+  Principle | Rule | Specification | Pattern | AntiPattern | Workflow | TechnologyProfile;
 
 function requireString(document: KnowledgeDocument, field: string): string {
   if (!(field in document) || typeof document[field as keyof KnowledgeDocument] !== "string") {
@@ -72,6 +78,9 @@ function narrowDocument(document: KnowledgeDocument): SupportedKnowledgeDocument
     case "workflow":
       requireWorkflow(document, "AGENTS.md");
       break;
+    case "technology-profile":
+      requireTechnologyProfile(document, "AGENTS.md");
+      break;
     default:
       throw new Error(`AGENTS.md adapter does not support document kind "${document.kind}".`);
   }
@@ -93,6 +102,8 @@ function formatDocument(document: SupportedKnowledgeDocument): string {
       return `- **Avoid ${document.title}:** ${document.description}`;
     case "workflow":
       return formatWorkflowInstructionSummary(document);
+    case "technology-profile":
+      return formatTechnologyProfileInstructionSummary(document);
   }
 }
 
@@ -123,6 +134,8 @@ function formatDetails(document: SupportedKnowledgeDocument): readonly string[] 
       ];
     case "workflow":
       return formatWorkflowInstructionDetails(document);
+    case "technology-profile":
+      return formatTechnologyProfileInstructionDetails(document);
   }
 }
 
@@ -151,6 +164,7 @@ export class AgentsMdAdapter implements GeneratorAdapter {
       { kind: "specification", title: "Specifications" },
       { kind: "pattern", title: "Patterns" },
       { kind: "anti-pattern", title: "Anti-patterns" },
+      { kind: "technology-profile", title: "Technology Profiles" },
       { kind: "workflow", title: "Workflows" },
     ] as const;
 

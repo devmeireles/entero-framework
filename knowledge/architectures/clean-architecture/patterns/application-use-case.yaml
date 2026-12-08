@@ -1,0 +1,62 @@
+id: pattern.clean.application-use-case
+kind: pattern
+title: Application Use Case
+version: 1.0.0
+status: active
+intent: >
+  Coordinate one application-specific operation through domain behavior and
+  declared output ports while keeping delivery and infrastructure details
+  outside the application policy.
+context: >
+  A user or system request enters through a delivery adapter and requires an
+  application-level sequence involving domain policies and capabilities such
+  as persistence or messaging.
+problem: >
+  When application workflows live in controllers, framework services, or
+  infrastructure implementations, delivery and technical details become
+  coupled to application policy. Moving all behavior into domain entities can
+  also place workflow coordination in the wrong layer.
+solution: >
+  Model the application operation as a focused use case. Accept an
+  application-level input, coordinate domain behavior and inward-facing
+  capability contracts, and return an application-level result. Let delivery
+  adapters translate external requests and responses, and let infrastructure
+  adapters implement the declared ports.
+consequences:
+  - Application workflows can be exercised independently of delivery frameworks and infrastructure implementations.
+  - Dependencies and required capabilities become explicit at the application boundary.
+  - Mapping between transport, application, and domain models requires deliberate ownership.
+  - Overly granular or generic use cases can add indirection without clarifying application intent.
+implementationGuidance:
+  - Give the use case a clear application intent and keep its responsibilities cohesive.
+  - Use application-level inputs and results rather than transport-specific request or response types.
+  - Delegate business invariants and domain decisions to the domain model and domain policies.
+  - Depend on inward-facing abstractions for persistence, messaging, and other external capabilities.
+  - Keep adapter implementations, framework configuration, and transport concerns outside the use case.
+  - Do not make a use case a pass-through wrapper when it adds no application policy or coordination.
+  - Test application flow with controlled implementations of its declared ports; test adapters at their own boundaries.
+references:
+  - id: specification.clean.application-use-case
+    relationship: implements
+  - id: principle.clean-architecture.dependency-rule
+    relationship: related-to
+  - id: rule.clean.dependency-inversion
+    relationship: depends-on
+  - id: specification.clean.layer-boundaries
+    relationship: related-to
+  - id: pattern.clean.ports-and-adapters
+    relationship: related-to
+  - id: specification.ddd.domain-service
+    relationship: related-to
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - clean-architecture
+  - application
+  - use-case
+  - ports-and-adapters

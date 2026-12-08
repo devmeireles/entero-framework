@@ -10,6 +10,7 @@ import { createPrincipleDocumentLoader } from "../../src/registry/principle-docu
 import { createRuleDocumentLoader } from "../../src/registry/rule-document-loader.js";
 import { createSpecificationDocumentLoader } from "../../src/registry/specification-document-loader.js";
 import { createWorkflowDocumentLoader } from "../../src/registry/workflow-document-loader.js";
+import { createTechnologyProfileDocumentLoader } from "../../src/registry/technology-profile-document-loader.js";
 
 import type { ResolutionContext } from "../../src/resolver/contracts/resolution-context.js";
 import type { KnowledgeRegistry } from "../../src/registry/contracts/knowledge-registry.js";
@@ -44,6 +45,10 @@ const loaders = [
     schemaPath: resolve(projectRoot, "schemas/workflow.schema.json"),
     commonSchemaPath,
   }),
+  createTechnologyProfileDocumentLoader({
+    schemaPath: resolve(projectRoot, "schemas/technology-profile.schema.json"),
+    commonSchemaPath,
+  }),
 ];
 
 describe("Knowledge base resolution", () => {
@@ -60,18 +65,21 @@ describe("Knowledge base resolution", () => {
   });
 
   it("loads the complete knowledge base", () => {
-    expect(registry.list()).toHaveLength(37);
+    expect(registry.list()).toHaveLength(40);
 
     expect(registry.getByKind("principle")).toHaveLength(5);
     expect(registry.getByKind("rule")).toHaveLength(6);
     expect(registry.getByKind("specification")).toHaveLength(14);
-    expect(registry.getByKind("pattern")).toHaveLength(8);
+    expect(registry.getByKind("pattern")).toHaveLength(10);
     expect(registry.getByKind("anti-pattern")).toHaveLength(2);
     expect(registry.getByKind("workflow")).toHaveLength(2);
+    expect(registry.getByKind("technology-profile")).toHaveLength(1);
     expect(registry.get("specification.clean.layer-boundaries")).toBeDefined();
     expect(registry.get("pattern.clean.ports-and-adapters")).toBeDefined();
     expect(registry.get("pattern.ddd.value-object")).toBeDefined();
     expect(registry.get("pattern.ddd.domain-event")).toBeDefined();
+    expect(registry.get("pattern.ddd.domain-service")).toBeDefined();
+    expect(registry.get("pattern.clean.application-use-case")).toBeDefined();
     expect(registry.get("rule.modular-monolith.module-api-boundary")).toBeDefined();
     expect(registry.get("specification.modular-monolith.module-boundaries")).toBeDefined();
     expect(registry.get("pattern.modular-monolith.in-process-module-api")).toBeDefined();
@@ -79,6 +87,7 @@ describe("Knowledge base resolution", () => {
     expect(registry.get("pattern.modular-monolith.application-composition-root")).toBeDefined();
     expect(registry.get("workflow.testing.greenfield")).toBeDefined();
     expect(registry.get("workflow.testing.brownfield")).toBeDefined();
+    expect(registry.get("technology-profile.typescript.node")).toBeDefined();
   });
 
   const scenarios: {
@@ -93,7 +102,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["typescript/node"],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 36,
+      expectedCount: 39,
     },
     {
       name: "modular monolith with TypeScript and brownfield",
@@ -102,7 +111,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["typescript/node"],
         projectLifecycle: "brownfield",
       },
-      expectedCount: 36,
+      expectedCount: 39,
     },
     {
       name: "microservices with TypeScript and greenfield",
@@ -111,7 +120,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["typescript/node"],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 5,
+      expectedCount: 6,
     },
     {
       name: "modular monolith with .NET and greenfield",
@@ -120,7 +129,7 @@ describe("Knowledge base resolution", () => {
         profiles: ["dotnet/aspnet"],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 36,
+      expectedCount: 38,
     },
     {
       name: "modular monolith without technology profiles",
@@ -129,7 +138,7 @@ describe("Knowledge base resolution", () => {
         profiles: [],
         projectLifecycle: "greenfield",
       },
-      expectedCount: 36,
+      expectedCount: 38,
     },
   ];
 
@@ -150,6 +159,7 @@ describe("Knowledge base resolution", () => {
           "rule.testing.deterministic-tests",
           "specification.testing.strategy",
           "workflow.testing.greenfield",
+          "technology-profile.typescript.node",
         ]),
       );
       return;
@@ -161,7 +171,14 @@ describe("Knowledge base resolution", () => {
         ? "workflow.testing.brownfield"
         : "workflow.testing.greenfield";
 
-    expect(resolvedIds).toEqual(registeredIds.filter((id) => id !== excludedWorkflow));
+    expect(resolvedIds).toEqual(
+      registeredIds.filter(
+        (id) =>
+          id !== excludedWorkflow &&
+          (id !== "technology-profile.typescript.node" ||
+            context.profiles.includes("typescript/node")),
+      ),
+    );
   });
 
   it("includes all documents through direct applicability when the context matches", () => {
@@ -171,7 +188,7 @@ describe("Knowledge base resolution", () => {
       projectLifecycle: "greenfield",
     });
 
-    expect(result.documents).toHaveLength(36);
+    expect(result.documents).toHaveLength(39);
 
     for (const resolved of result.documents) {
       expect(resolved.reasons).toEqual(

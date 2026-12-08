@@ -9,6 +9,7 @@ import { createPrincipleDocumentLoader } from "../registry/principle-document-lo
 import { createRuleDocumentLoader } from "../registry/rule-document-loader.js";
 import { createSpecificationDocumentLoader } from "../registry/specification-document-loader.js";
 import { createWorkflowDocumentLoader } from "../registry/workflow-document-loader.js";
+import { createTechnologyProfileDocumentLoader } from "../registry/technology-profile-document-loader.js";
 import { buildKnowledgeRegistry } from "../registry/knowledge-registry-builder.js";
 import { KnowledgeResolver } from "../resolver/knowledge-resolver.js";
 import type { ResolutionResult } from "../resolver/contracts/resolution-result.js";
@@ -50,6 +51,10 @@ export async function resolveProject(workingDirectory: string): Promise<Resolved
       }),
       createWorkflowDocumentLoader({
         schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "workflow.schema.json"),
+        commonSchemaPath,
+      }),
+      createTechnologyProfileDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "technology-profile.schema.json"),
         commonSchemaPath,
       }),
     ],

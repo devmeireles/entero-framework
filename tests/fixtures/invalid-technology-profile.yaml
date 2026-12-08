@@ -1,0 +1,10 @@
+id: technology-profile.invalid
+kind: technology-profile
+title: Invalid Technology Profile
+version: 1.0.0
+status: active
+profile: invalid
+summary: This fixture lacks its required platform and guidance.
+references: []
+applicability: {}
+tags: []

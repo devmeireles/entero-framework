@@ -1,0 +1,61 @@
+id: pattern.ddd.domain-service
+kind: pattern
+title: Domain Service
+version: 1.0.0
+status: active
+intent: >
+  Represent a domain operation that is meaningful in the ubiquitous language
+  but does not naturally belong to one entity or value object.
+context: >
+  A business operation may involve multiple domain objects or domain concepts,
+  while assigning it to one object would give that object unrelated
+  responsibilities.
+problem: >
+  Placing such behavior in an arbitrary entity can obscure the domain concept,
+  while moving all domain behavior into general-purpose services can produce an
+  anemic model and blur the distinction between domain policy and application
+  workflow.
+solution: >
+  Model the operation as a focused domain service with an explicit domain-level
+  contract. Keep its behavior in the domain, preserve the invariants of the
+  objects it works with, and leave application orchestration and infrastructure
+  concerns to their own boundaries.
+consequences:
+  - Cross-object domain operations can be named and tested as explicit domain concepts.
+  - Domain objects retain behavior that naturally belongs to them instead of delegating indiscriminately.
+  - Excessive or broad services can fragment the model and weaken object encapsulation.
+  - Services requiring external information need explicit domain abstractions or inputs rather than infrastructure dependencies.
+implementationGuidance:
+  - Introduce a domain service only when the operation does not naturally belong to an entity or value object.
+  - Name the service and its operations using the ubiquitous language.
+  - Keep each service focused on a cohesive domain operation or policy.
+  - Use domain types for inputs and outputs, and preserve the invariants of involved aggregates and entities.
+  - Keep services stateless when the domain responsibility does not require state.
+  - Represent required external capabilities through domain-level abstractions or explicit values; do not call infrastructure directly.
+  - Keep request handling, transaction coordination, and application workflow in application use cases.
+  - Test domain service behavior without databases, delivery frameworks, or network services.
+references:
+  - id: specification.ddd.domain-service
+    relationship: implements
+  - id: principle.ddd.domain-model-centrality
+    relationship: related-to
+  - id: principle.ddd.ubiquitous-language
+    relationship: related-to
+  - id: rule.ddd.domain-invariants
+    relationship: depends-on
+  - id: rule.domain.no-framework-dependencies
+    relationship: related-to
+  - id: specification.clean.application-use-case
+    relationship: related-to
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - ddd
+  - domain-modeling
+  - domain-service
+  - business-logic

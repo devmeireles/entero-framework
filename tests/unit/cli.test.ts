@@ -188,6 +188,8 @@ describe("Entero CLI command dispatch", () => {
     await expect(readFile(generatedPath, "utf8")).resolves.toContain("Ports and Adapters");
     await expect(readFile(generatedPath, "utf8")).resolves.toContain("Value Object");
     await expect(readFile(generatedPath, "utf8")).resolves.toContain("Domain Event");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Domain Service");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Application Use Case");
     await expect(readFile(generatedPath, "utf8")).resolves.toContain(
       "Modular Monolith Module API Boundary",
     );
@@ -201,6 +203,7 @@ describe("Entero CLI command dispatch", () => {
     await expect(readFile(generatedPath, "utf8")).resolves.toContain(
       "Greenfield Feature Testing Workflow",
     );
+    await expect(readFile(generatedPath, "utf8")).resolves.not.toContain("Technology Profiles");
     await expect(readFile(generatedPath, "utf8")).resolves.toContain(
       "Workflow completion criteria",
     );
@@ -208,7 +211,7 @@ describe("Entero CLI command dispatch", () => {
 
   it("generates AGENTS.md at the project root", async () => {
     const directory = await createTemporaryDirectory();
-    await initializeProject([], directory);
+    await initializeProject(["--profile", "typescript/node"], directory);
 
     await expect(runCli(["generate", "--adapter", "agents-md"], directory)).resolves.toBe(0);
 
@@ -220,6 +223,9 @@ describe("Entero CLI command dispatch", () => {
     );
     await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
       "Phase 1: Clarify Behavior and Risk",
+    );
+    await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
+      "TypeScript and Node.js",
     );
   });
 
@@ -234,13 +240,29 @@ describe("Entero CLI command dispatch", () => {
     ).resolves.toContain("Brownfield Change Testing Workflow");
   });
 
+  it("generates the selected technology profile", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject(["--profile", "typescript/node"], directory);
+
+    await expect(runCli(["generate"], directory)).resolves.toBe(0);
+
+    const content = await readFile(
+      resolve(directory, ".entero", "generated", "knowledge.md"),
+      "utf8",
+    );
+    expect(content).toContain("## Technology Profiles");
+    expect(content).toContain("TypeScript and Node.js");
+    expect(content).toContain("Runtime: Node.js >=22.0.0");
+    expect(content).toContain("`pnpm typecheck`");
+  });
+
   it.each([
     ["codex", "AGENTS.md"],
     ["copilot", ".github/copilot-instructions.md"],
     ["claude", "CLAUDE.md"],
   ])("generates %s instructions", async (adapter, relativePath) => {
     const directory = await createTemporaryDirectory();
-    await initializeProject([], directory);
+    await initializeProject(["--profile", "typescript/node"], directory);
 
     await expect(runCli(["generate", "--adapter", adapter], directory)).resolves.toBe(0);
 
@@ -248,6 +270,8 @@ describe("Entero CLI command dispatch", () => {
     expect(content).toContain("Project Context");
     expect(content).toContain("Greenfield Feature Testing Workflow");
     expect(content).toContain("Phase 1: Clarify Behavior and Risk");
+    expect(content).toContain("TypeScript and Node.js");
+    expect(content).toContain("Runtime: Node.js >=22.0.0");
     expect(content).toContain(
       "Translate requirements into observable outcomes and domain invariants.",
     );

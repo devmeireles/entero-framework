@@ -1,0 +1,62 @@
+id: technology-profile.typescript.node
+kind: technology-profile
+title: TypeScript and Node.js
+version: 1.0.0
+status: active
+profile: typescript/node
+summary: >
+  Build maintainable server-side applications with strict TypeScript and
+  Node.js, using explicit module semantics, reproducible dependency
+  installation, and testable architectural boundaries.
+platform:
+  language: TypeScript
+  runtime: Node.js
+  runtimeVersion: ">=22.0.0"
+  moduleSystem: ECMAScript modules
+  moduleResolution: NodeNext
+  target: ES2022
+  packageManager: pnpm
+guidance:
+  - Enable strict TypeScript checks and preserve type safety at public boundaries.
+  - Use ECMAScript modules and keep import specifiers consistent with the project's configured runtime and module resolution.
+  - Keep domain and application policies independent of Node.js frameworks and infrastructure adapters.
+  - Validate untrusted input at process, transport, configuration, and persistence boundaries before using it as domain data.
+  - Keep runtime configuration explicit, validate required environment values during startup, and never commit credentials or secrets.
+  - Use asynchronous Node.js APIs for I/O and propagate failures with enough context for the owning boundary to handle them.
+  - Commit the selected package manager's lockfile and use reproducible dependency installation in CI.
+  - Test domain and application behavior independently, and test framework, database, and transport adapters at their integration boundaries.
+commands:
+  - name: install
+    command: pnpm install
+    purpose: Install project dependencies using the committed lockfile.
+  - name: test
+    command: pnpm test
+    purpose: Run the automated test suite.
+  - name: lint
+    command: pnpm lint
+    purpose: Check source code against the configured lint rules.
+  - name: typecheck
+    command: pnpm typecheck
+    purpose: Run the TypeScript compiler without emitting output.
+  - name: build
+    command: pnpm build
+    purpose: Compile the application for its configured runtime.
+references:
+  - id: principle.clean-architecture.dependency-rule
+    relationship: related-to
+  - id: rule.domain.no-framework-dependencies
+    relationship: related-to
+  - id: pattern.clean.application-use-case
+    relationship: related-to
+  - id: specification.testing.strategy
+    relationship: related-to
+applicability:
+  profiles:
+    - typescript/node
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - typescript
+  - nodejs
+  - technology-profile
