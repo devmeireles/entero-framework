@@ -14,6 +14,9 @@ import { createPatternDocumentLoader } from "../registry/pattern-document-loader
 import { createAntiPatternDocumentLoader } from "../registry/anti-pattern-document-loader.js";
 import { loadProjectManifest } from "../manifest/project-manifest-loader.js";
 import { ValidationEngine } from "../validator/validation-engine.js";
+import { ArtifactWriter } from "../generator/artifact-writer.js";
+import { KnowledgeGenerator } from "../generator/knowledge-generator.js";
+import { GenericMarkdownAdapter } from "../adapters/generic/generic-markdown-adapter.js";
 
 const FRAMEWORK_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -34,6 +37,7 @@ Usage:
 Commands:
   init       Initialize Entero in the current project
   validate   Validate project architecture
+  generate   Generate architecture instructions
   help       Show this help message
 
 Init options:
@@ -41,6 +45,10 @@ Init options:
   --architecture <name>      Architecture (defaults to modular-monolith)
   --profile <name>            Technology profile (repeatable; defaults to none)
   --lifecycle <name>          greenfield or brownfield (defaults to greenfield)
+
+Generate options:
+  --adapter <name>            Output adapter (defaults to generic)
+  --output <path>             Output directory (defaults to .entero/generated)
 
 General options:
   --help, -h                 Show this help message
@@ -50,7 +58,42 @@ Examples:
   entero init --architecture modular-monolith --profile typescript/node
   entero init --lifecycle brownfield
   entero validate
+  entero generate
 `);
+}
+
+interface GenerateOptions {
+  readonly adapter: "generic";
+  readonly output: string;
+}
+
+function parseGenerateOptions(args: readonly string[]): GenerateOptions {
+  let adapter = "generic" as const;
+  let output = ".entero/generated";
+
+  for (let index = 0; index < args.length; index += 1) {
+    const argument = args[index];
+
+    if (argument === "--adapter") {
+      const value = readOption(args, index, argument);
+      if (value !== "generic") {
+        throw new Error(`Unknown generate adapter "${value}".`);
+      }
+      adapter = value;
+      index += 1;
+      continue;
+    }
+
+    if (argument === "--output") {
+      output = readOption(args, index, argument);
+      index += 1;
+      continue;
+    }
+
+    throw new Error(`Unknown generate option: ${argument}`);
+  }
+
+  return { adapter, output };
 }
 
 function readOption(args: readonly string[], index: number, option: string): string {
@@ -245,6 +288,67 @@ export async function validateProject(workingDirectory: string = process.cwd()):
   return report.passed;
 }
 
+export async function generateProject(
+  args: readonly string[],
+  workingDirectory: string = process.cwd(),
+): Promise<readonly string[]> {
+  const options = parseGenerateOptions(args);
+  const manifestPath = resolve(workingDirectory, ".entero", "manifest.yaml");
+  const manifestSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "project-manifest.schema.json");
+  const commonSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json");
+
+  const manifest = await loadProjectManifest(manifestPath, manifestSchemaPath);
+  const knowledgeDirectory = resolve(FRAMEWORK_ROOT, "knowledge");
+  const registry = await buildKnowledgeRegistry({
+    knowledgeDirectory,
+    loaders: [
+      createRuleDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "rule.schema.json"),
+        commonSchemaPath,
+      }),
+      createPrincipleDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "principle.schema.json"),
+        commonSchemaPath,
+      }),
+      createSpecificationDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "specification.schema.json"),
+        commonSchemaPath,
+      }),
+      createPatternDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "pattern.schema.json"),
+        commonSchemaPath,
+      }),
+      createAntiPatternDocumentLoader({
+        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "anti-pattern.schema.json"),
+        commonSchemaPath,
+      }),
+    ],
+  });
+  const resolver = new KnowledgeResolver(registry);
+  const resolution = resolver.resolve({
+    architecture: manifest.architecture,
+    profiles: manifest.profiles,
+    projectLifecycle: manifest.projectLifecycle,
+  });
+
+  const adapter = options.adapter === "generic" ? new GenericMarkdownAdapter() : null;
+  if (adapter === null) {
+    throw new Error(`Unknown generate adapter "${options.adapter}".`);
+  }
+
+  const generator = new KnowledgeGenerator(adapter);
+  const artifacts = generator.generate(resolution);
+  const outputDirectory = resolve(workingDirectory, options.output);
+  const writtenPaths = await new ArtifactWriter().write(outputDirectory, artifacts);
+
+  console.log(`Entero generation: ${artifacts.length} artifact(s).`);
+  for (const path of writtenPaths) {
+    console.log(`  ${path}`);
+  }
+
+  return writtenPaths;
+}
+
 export async function runCli(
   args: readonly string[],
   workingDirectory: string = process.cwd(),
@@ -277,7 +381,8 @@ export async function runCli(
     }
 
     if (command === "generate") {
-      throw new Error('The "generate" command is not implemented yet.');
+      await generateProject(commandArgs, workingDirectory);
+      return 0;
     }
 
     throw new Error(`Unknown command: ${command}`);

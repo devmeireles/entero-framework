@@ -132,10 +132,31 @@ describe("Entero CLI command dispatch", () => {
     expect(error).toHaveBeenCalled();
   });
 
-  it("returns a non-zero exit code when generate is not implemented", async () => {
+  it("generates the default generic artifact", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject([], directory);
+
+    await expect(runCli(["generate"], directory)).resolves.toBe(0);
+
+    const generatedPath = resolve(directory, ".entero", "generated", "knowledge.md");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Entero Architecture Knowledge",
+    );
+  });
+
+  it("returns a non-zero exit code when generate cannot use the current project", async () => {
+    const directory = await createTemporaryDirectory();
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    await expect(runCli(["generate"])).resolves.toBe(1);
+    await expect(runCli(["generate"], directory)).resolves.toBe(1);
     expect(error).toHaveBeenCalled();
+  });
+
+  it("does not overwrite an existing generated artifact", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject([], directory);
+
+    await expect(runCli(["generate"], directory)).resolves.toBe(0);
+    await expect(runCli(["generate"], directory)).resolves.toBe(1);
   });
 });
