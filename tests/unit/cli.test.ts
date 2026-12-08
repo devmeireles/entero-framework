@@ -155,6 +155,20 @@ describe("Entero CLI command dispatch", () => {
     );
   });
 
+  it.each([
+    ["codex", "AGENTS.md"],
+    ["copilot", ".github/copilot-instructions.md"],
+    ["claude", "CLAUDE.md"],
+  ])("generates %s instructions", async (adapter, relativePath) => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject([], directory);
+
+    await expect(runCli(["generate", "--adapter", adapter], directory)).resolves.toBe(0);
+
+    const content = await readFile(resolve(directory, relativePath), "utf8");
+    expect(content).toContain("Project Context");
+  });
+
   it("returns a non-zero exit code when generate cannot use the current project", async () => {
     const directory = await createTemporaryDirectory();
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);

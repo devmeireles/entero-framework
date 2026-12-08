@@ -18,6 +18,9 @@ import { ArtifactWriter } from "../generator/artifact-writer.js";
 import { KnowledgeGenerator } from "../generator/knowledge-generator.js";
 import { GenericMarkdownAdapter } from "../adapters/generic/generic-markdown-adapter.js";
 import { AgentsMdAdapter } from "../adapters/agents-md/agents-md-adapter.js";
+import { CodexAdapter } from "../adapters/codex/codex-adapter.js";
+import { CopilotAdapter } from "../adapters/copilot/copilot-adapter.js";
+import { ClaudeAdapter } from "../adapters/claude/claude-adapter.js";
 
 const FRAMEWORK_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -48,7 +51,7 @@ Init options:
   --lifecycle <name>          greenfield or brownfield (defaults to greenfield)
 
 Generate options:
-  --adapter <name>            Output adapter: generic or agents-md (defaults to generic)
+  --adapter <name>            Adapter: generic, agents-md, codex, copilot, claude
   --output <path>             Output directory (defaults to .entero/generated)
 
 General options:
@@ -64,12 +67,12 @@ Examples:
 }
 
 interface GenerateOptions {
-  readonly adapter: "generic" | "agents-md";
+  readonly adapter: "generic" | "agents-md" | "codex" | "copilot" | "claude";
   readonly output: string | undefined;
 }
 
 function parseGenerateOptions(args: readonly string[]): GenerateOptions {
-  let adapter: "generic" | "agents-md" = "generic";
+  let adapter: "generic" | "agents-md" | "codex" | "copilot" | "claude" = "generic";
   let output: string | undefined;
 
   for (let index = 0; index < args.length; index += 1) {
@@ -77,7 +80,13 @@ function parseGenerateOptions(args: readonly string[]): GenerateOptions {
 
     if (argument === "--adapter") {
       const value = readOption(args, index, argument);
-      if (value !== "generic" && value !== "agents-md") {
+      if (
+        value !== "generic" &&
+        value !== "agents-md" &&
+        value !== "codex" &&
+        value !== "copilot" &&
+        value !== "claude"
+      ) {
         throw new Error(`Unknown generate adapter "${value}".`);
       }
       adapter = value;
@@ -333,13 +342,21 @@ export async function generateProject(
   });
 
   const adapter =
-    options.adapter === "generic" ? new GenericMarkdownAdapter() : new AgentsMdAdapter();
+    options.adapter === "generic"
+      ? new GenericMarkdownAdapter()
+      : options.adapter === "agents-md"
+        ? new AgentsMdAdapter()
+        : options.adapter === "codex"
+          ? new CodexAdapter()
+          : options.adapter === "copilot"
+            ? new CopilotAdapter()
+            : new ClaudeAdapter();
 
   const generator = new KnowledgeGenerator(adapter);
   const artifacts = generator.generate(resolution);
   const outputDirectory = resolve(
     workingDirectory,
-    options.output ?? (options.adapter === "agents-md" ? "." : ".entero/generated"),
+    options.output ?? (options.adapter === "generic" ? ".entero/generated" : "."),
   );
   const writtenPaths = await new ArtifactWriter().write(outputDirectory, artifacts);
 
