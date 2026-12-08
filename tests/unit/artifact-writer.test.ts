@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -62,6 +62,43 @@ describe("ArtifactWriter", () => {
     ).rejects.toThrow("already exists");
 
     await expect(readFile(resolve(directory, "knowledge.md"), "utf8")).resolves.toBe("original");
+  });
+
+  it("preflights all paths before writing any artifact", async () => {
+    const directory = await createTemporaryDirectory();
+    const writer = new ArtifactWriter();
+
+    await writer.write(directory, [{ relativePath: "existing.md", content: "original" }]);
+
+    await expect(
+      writer.write(directory, [
+        { relativePath: "existing.md", content: "replacement" },
+        { relativePath: "new.md", content: "new content" },
+      ]),
+    ).rejects.toThrow("already exists");
+
+    await expect(readFile(resolve(directory, "new.md"), "utf8")).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+  });
+
+  it("rejects symlinks at the target or in parent directories", async () => {
+    const directory = await createTemporaryDirectory();
+    const writer = new ArtifactWriter();
+    const target = resolve(directory, "knowledge.md");
+
+    await symlink(resolve(directory, "elsewhere.md"), target);
+
+    await expect(
+      writer.write(directory, [{ relativePath: "knowledge.md", content: "content" }]),
+    ).rejects.toThrow("symbolic link");
+
+    const nestedRoot = resolve(directory, "nested");
+    await symlink(resolve(directory, "elsewhere"), nestedRoot);
+
+    await expect(
+      writer.write(directory, [{ relativePath: "nested/knowledge.md", content: "content" }]),
+    ).rejects.toThrow("symbolic link");
   });
 
   it("rejects path traversal", async () => {

@@ -1,9 +1,45 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 
 import type { GeneratedArtifact } from "./contracts/generated-artifact.js";
 
 export class ArtifactWriter {
+  private async assertPathIsNotSymlink(path: string): Promise<void> {
+    try {
+      const stats = await lstat(path);
+
+      if (stats.isSymbolicLink()) {
+        throw new Error(`Generated artifact path "${path}" contains a symbolic link.`);
+      }
+    } catch (error: unknown) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "ENOENT"
+      ) {
+        return;
+      }
+
+      throw error;
+    }
+  }
+
+  private async assertParentDirectoriesAreSafe(root: string, target: string): Promise<void> {
+    await this.assertPathIsNotSymlink(root);
+
+    let parent = dirname(target);
+
+    while (parent !== root) {
+      await this.assertPathIsNotSymlink(parent);
+      const nextParent = dirname(parent);
+      if (nextParent === parent) {
+        break;
+      }
+      parent = nextParent;
+    }
+  }
+
   public async write(
     outputDirectory: string,
     artifacts: readonly GeneratedArtifact[],
@@ -33,6 +69,27 @@ export class ArtifactWriter {
 
       return target;
     });
+
+    for (const target of targets) {
+      await this.assertParentDirectoriesAreSafe(root, target);
+      await this.assertPathIsNotSymlink(target);
+
+      try {
+        await lstat(target);
+        throw new Error(`Generated file already exists at "${target}". It was not modified.`);
+      } catch (error: unknown) {
+        if (
+          typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          error.code === "ENOENT"
+        ) {
+          continue;
+        }
+
+        throw error;
+      }
+    }
 
     const writtenPaths: string[] = [];
 
