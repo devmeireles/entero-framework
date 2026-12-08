@@ -1,0 +1,37 @@
+id: rule.modular-monolith.module-api-boundary
+kind: rule
+title: Modular Monolith Module API Boundary
+version: 1.0.0
+status: active
+classification: MUST
+scope:
+  - modules
+  - application
+  - infrastructure
+description: >
+  A module must interact with another module only through an explicitly
+  declared public contract. It must not depend on another module's internal
+  implementation or directly access data owned by that module.
+rationale: >
+  A shared process and deployment do not remove module boundaries. Restricting
+  cross-module access preserves ownership and allows modules to change without
+  silently breaking their consumers.
+references:
+  - id: specification.modular-monolith.module-boundaries
+    relationship: implements
+  - id: principle.ddd.bounded-contexts
+    relationship: related-to
+  - id: rule.ddd.bounded-context-isolation
+    relationship: related-to
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - modular-monolith
+  - modules
+  - public-api
+  - isolation

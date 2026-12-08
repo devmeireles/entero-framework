@@ -1,0 +1,58 @@
+id: specification.clean.layer-boundaries
+kind: specification
+title: Clean Architecture Layer Boundaries
+version: 1.0.0
+status: active
+
+objective: >
+  Define responsibilities and dependency boundaries for the logical layers
+  of a Clean Architecture application without prescribing a particular
+  programming language, framework, or folder structure.
+
+requirements:
+  - The domain layer must contain domain concepts, behavior, and invariants without depending on application, delivery, or infrastructure implementations.
+  - The application layer must coordinate use cases and must not own domain invariants that belong to domain objects.
+  - Application use cases must express required external capabilities through abstractions owned by an inner layer.
+  - Delivery mechanisms must translate external input into application requests and application outcomes into transport-specific responses.
+  - Infrastructure adapters must implement inner-layer abstractions and translate between those abstractions and external systems.
+  - Source code dependencies between layers must point toward inner policies and abstractions rather than outer implementations.
+  - The composition root must select and connect concrete implementations without making inner layers depend on the composition mechanism.
+  - Layer boundaries may be represented by packages, modules, namespaces, or other structures; a specific directory layout must not be required by this specification.
+  - Cross-layer data contracts must not expose framework, transport, or persistence types to inner layers.
+  - The chosen layer boundaries must be proportionate to the application's needs and must not create indirection without a defined boundary or changeability benefit.
+
+acceptanceCriteria:
+  - Domain modules can be compiled and tested without delivery or infrastructure implementations.
+  - Application use cases can be invoked without constructing an HTTP request or framework-specific runtime object.
+  - Application dependencies on external capabilities are represented by abstractions rather than concrete adapters.
+  - Delivery adapters contain transport translation and do not become the sole location of domain invariants.
+  - Infrastructure adapters can be replaced by test doubles without changing domain or application policy code.
+  - Dependency direction between layers can be verified through imports, module rules, or an equivalent automated check where the language and tooling support it.
+  - The composition root is the place where concrete adapters are selected and connected.
+  - Inner-layer contracts contain no framework-specific, transport-specific, or persistence-specific types.
+  - The implementation's layer structure can be explained in terms of responsibilities and dependency boundaries rather than folder names alone.
+  - Each introduced abstraction has a clear boundary purpose and is not merely a pass-through wrapper.
+
+references:
+  - id: principle.clean-architecture.dependency-rule
+    relationship: implements
+  - id: rule.clean.dependency-inversion
+    relationship: depends-on
+  - id: specification.clean.application-use-case
+    relationship: related-to
+  - id: rule.domain.no-framework-dependencies
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - clean-architecture
+  - layers
+  - boundaries
+  - dependency-rule

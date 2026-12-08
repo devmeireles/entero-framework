@@ -1,0 +1,70 @@
+id: pattern.ddd.domain-event
+kind: pattern
+title: Domain Event
+version: 1.0.0
+status: active
+
+intent: >
+  Represent a meaningful domain fact that has occurred and make it available
+  for coordination without coupling the domain model to delivery technology.
+
+context: >
+  A valid domain operation may produce a fact that other parts of the
+  application need to observe, or that must later be translated into an
+  integration contract.
+
+problem: >
+  Direct callbacks, service lookups, or broker operations from domain objects
+  couple business behavior to consumers and delivery mechanisms. Conversely,
+  implicit side effects make important domain facts difficult to discover
+  and test.
+
+solution: >
+  Create an immutable, domain-language event as part of a valid state
+  transition. Record or return the event through an explicit domain or
+  application boundary, then let application and infrastructure components
+  decide how it is dispatched or translated for external consumers.
+
+consequences:
+  - Meaningful state changes become explicit and observable.
+  - Domain behavior remains independent from event brokers and transport protocols.
+  - Event consumers can be coordinated without making the domain model depend on them.
+  - Event handling introduces ordering, duplicate-processing, and failure considerations outside the event object's definition.
+  - In-process domain events and externally published integration events require distinct contracts and responsibilities.
+
+implementationGuidance:
+  - Name events as facts that have already happened using the domain's ubiquitous language.
+  - Create events only as a result of a meaningful, valid domain state transition.
+  - Keep event data immutable and limited to domain-relevant facts.
+  - Do not make entities or aggregates publish directly to a broker or depend on an event bus.
+  - Collect or return events through an explicit mechanism owned by the domain or application design.
+  - Dispatch and delivery guarantees belong to application or infrastructure policies, not the domain event type.
+  - Translate domain events into integration events when crossing a bounded-context or system boundary.
+  - Define and test duplicate handling, ordering, and failure behavior when consumers rely on delivery.
+  - Do not introduce domain events for ordinary internal method calls with no meaningful domain fact.
+
+references:
+  - id: specification.ddd.domain-event
+    relationship: implements
+  - id: specification.ddd.integration-event
+    relationship: related-to
+  - id: specification.ddd.aggregate
+    relationship: depends-on
+  - id: principle.ddd.domain-model-centrality
+    relationship: related-to
+  - id: principle.clean-architecture.dependency-rule
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - domain-modeling
+  - domain-event
+  - decoupling

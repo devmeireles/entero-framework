@@ -1,0 +1,68 @@
+id: pattern.modular-monolith.in-process-module-api
+kind: pattern
+title: In-Process Module API
+version: 1.0.0
+status: active
+
+intent: >
+  Let modules collaborate inside one application through explicit contracts
+  while keeping each module's implementation and owned data private.
+
+context: >
+  A modular monolith deploys and runs as one application, but its business
+  capabilities are divided into modules with independent domain models and
+  responsibilities.
+
+problem: >
+  Shared deployment can tempt modules to call each other's internal classes,
+  reuse private persistence models, or access shared tables directly. This
+  creates hidden coupling and makes module boundaries difficult to preserve.
+
+solution: >
+  Expose a deliberately small module API containing the operations or
+  contracts consumers need. Invoke that API in-process for synchronous
+  interactions. Keep implementation details and persistence private to the
+  owning module, and introduce asynchronous events only when their delivery
+  semantics serve an actual workflow requirement.
+
+consequences:
+  - Module ownership remains visible even though modules share a process and deployment.
+  - In-process calls avoid unnecessary network and serialization overhead.
+  - Public contracts make coupling explicit and provide a place to evolve module interactions.
+  - A broad or unstable module API can expose internal design and create tight coupling.
+  - Shared-process failures and transactions can create assumptions that would not hold if a module were deployed separately.
+
+implementationGuidance:
+  - Publish only consumer-facing operations and data contracts from a module.
+  - Keep private domain objects, persistence entities, and repository implementations inaccessible to other modules.
+  - Prefer direct in-process calls when the caller needs an immediate result and both operations share an appropriate local execution model.
+  - Use asynchronous events for explicit asynchronous or decoupled workflows, not as a blanket rule for all module communication.
+  - Translate between the consumer's model and the provider module's contract at the consuming boundary.
+  - Avoid sharing mutable domain entities or persistence models across module APIs.
+  - Identify and test transaction boundaries instead of assuming every cross-module call is atomic.
+  - Add architecture tests or build-time visibility rules to prevent imports that bypass public APIs.
+  - Revisit module ownership and contracts when dependencies become cyclic or APIs require frequent coordinated changes.
+
+references:
+  - id: specification.modular-monolith.module-boundaries
+    relationship: implements
+  - id: rule.modular-monolith.module-api-boundary
+    relationship: depends-on
+  - id: principle.ddd.bounded-contexts
+    relationship: related-to
+  - id: pattern.clean.ports-and-adapters
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - modular-monolith
+  - modules
+  - in-process
+  - public-api

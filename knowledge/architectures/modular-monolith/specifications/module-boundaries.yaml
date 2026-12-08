@@ -1,0 +1,57 @@
+id: specification.modular-monolith.module-boundaries
+kind: specification
+title: Modular Monolith Module Boundaries
+version: 1.0.0
+status: active
+
+objective: >
+  Define module ownership and interaction boundaries that allow a modular
+  monolith to remain one deployable application while preserving independent
+  domain and implementation responsibilities.
+
+requirements:
+  - Each module must own a cohesive business capability, its domain model, and the rules governing that model.
+  - Each module must declare the contracts through which other modules may use its capabilities.
+  - A consumer module must not import or call another module's private implementation.
+  - A module must not read or write another module's privately owned persistence tables or storage structures.
+  - Cross-module contracts must expose only the information and operations required by their consumers.
+  - A module must translate between its internal domain model and any external module contract it consumes or publishes.
+  - Inter-module calls may be synchronous in-process calls when the use case requires an immediate result; asynchronous messaging must not be required merely because a boundary exists.
+  - Cross-module workflows that cannot share one local consistency boundary must define explicit coordination, failure, and eventual-consistency behavior.
+  - Module dependencies must remain acyclic unless a consciously documented design resolves the cycle through an explicit shared contract or redesigned ownership.
+  - The module structure must be enforceable through language visibility, package boundaries, build tooling, or architecture tests where the implementation supports it.
+
+acceptanceCriteria:
+  - Each module has an identified business responsibility and an owner for its domain model and data.
+  - Cross-module dependencies target declared contracts rather than private source files or persistence structures.
+  - A change to a module's private implementation does not require changes in its consumers.
+  - Contract changes can be identified and evaluated against the modules that consume them.
+  - A module cannot mutate another module's domain state except through that owner's declared operations.
+  - Synchronous in-process interactions are used where they meet consistency and response requirements without introducing needless messaging infrastructure.
+  - Asynchronous cross-module workflows document retry, duplicate handling, and failure recovery where those behaviors apply.
+  - Automated checks detect prohibited module dependencies when supported by the selected language and tooling.
+  - Module boundaries remain meaningful without requiring each module to be a separate deployable service.
+
+references:
+  - id: principle.ddd.bounded-contexts
+    relationship: implements
+  - id: rule.ddd.bounded-context-isolation
+    relationship: depends-on
+  - id: rule.modular-monolith.module-api-boundary
+    relationship: related-to
+  - id: specification.clean.layer-boundaries
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - modular-monolith
+  - modules
+  - boundaries
+  - modularity

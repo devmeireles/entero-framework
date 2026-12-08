@@ -1,0 +1,69 @@
+id: pattern.clean.ports-and-adapters
+kind: pattern
+title: Ports and Adapters
+version: 1.0.0
+status: active
+
+intent: >
+  Isolate application and domain policies from external delivery mechanisms
+  and infrastructure through explicit boundaries.
+
+context: >
+  An application interacts with external actors and systems such as HTTP
+  clients, databases, message brokers, and third-party services. These
+  interactions must not make inner policies depend on their technologies.
+
+problem: >
+  Direct calls from application or domain code to frameworks and external
+  systems couple policies to implementation details, making those policies
+  harder to test and change independently.
+
+solution: >
+  Define ports as inner-layer contracts for capabilities required or exposed
+  by the application. Implement inbound adapters that translate external
+  requests into application calls, and outbound adapters that implement
+  required ports by translating between application contracts and external
+  systems. Connect concrete adapters to their ports at the composition root.
+
+consequences:
+  - Application policies can be exercised without starting external systems or delivery frameworks.
+  - External technologies can be replaced behind adapters without changing inner policies when contracts remain appropriate.
+  - Translation between external and application models becomes explicit and testable.
+  - Ports and adapters introduce additional contracts and mapping code that must be justified by real boundaries.
+  - Poorly scoped ports can become generic abstractions that obscure rather than clarify application capabilities.
+
+implementationGuidance:
+  - Define each port in the inner layer that owns the policy requiring or exposing that capability.
+  - Keep inbound adapters focused on delivery translation and invocation of application use cases.
+  - Keep outbound adapters focused on implementing a port and translating to or from an external system.
+  - Keep framework request objects, database entities, and vendor SDK types outside inner-layer contracts.
+  - Connect application use cases and concrete adapters in an explicit composition root.
+  - Test application behavior through its ports using focused test doubles, and test adapter translation separately.
+  - Prefer domain- or capability-specific ports over generic service-locator or data-access abstractions.
+  - Do not add a port for an implementation detail that has no meaningful boundary, substitution, or testability benefit.
+
+references:
+  - id: specification.clean.layer-boundaries
+    relationship: implements
+  - id: principle.clean-architecture.dependency-rule
+    relationship: related-to
+  - id: rule.clean.dependency-inversion
+    relationship: depends-on
+  - id: specification.clean.application-use-case
+    relationship: related-to
+  - id: pattern.ddd.repository
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - clean-architecture
+  - ports-and-adapters
+  - boundaries
+  - dependency-inversion

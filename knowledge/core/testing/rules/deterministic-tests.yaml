@@ -1,0 +1,26 @@
+id: rule.testing.deterministic-tests
+kind: rule
+title: Deterministic Automated Tests
+version: 1.0.0
+status: active
+classification: MUST
+scope:
+  - testing
+  - continuous-integration
+description: >
+  Automated tests must produce repeatable results for the same code and
+  controlled inputs. Tests must not depend on uncontrolled network services,
+  wall-clock timing, random values, execution order, or shared mutable state.
+rationale: >
+  Unreliable tests erode confidence in the test suite, conceal real regressions,
+  and waste time through unnecessary reruns or diagnosis of environmental noise.
+references:
+  - id: principle.testing.behavior-focused-tests
+    relationship: related-to
+  - id: specification.testing.strategy
+    relationship: implements
+applicability: {}
+tags:
+  - testing
+  - reliability
+  - continuous-integration

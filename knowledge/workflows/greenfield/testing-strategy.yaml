@@ -1,0 +1,72 @@
+id: workflow.testing.greenfield
+kind: workflow
+title: Greenfield Feature Testing Workflow
+version: 1.0.0
+status: active
+objective: >
+  Build a proportionate, repeatable test portfolio alongside new behavior
+  so that domain rules, application flows, and technical boundaries receive
+  useful feedback throughout implementation.
+trigger: >
+  Use when implementing a new capability or feature in a project that does
+  not need to preserve unverified legacy behavior.
+phases:
+  - id: clarify-behavior
+    title: Clarify Behavior and Risk
+    objective: Identify what must remain true and which failures matter most.
+    activities:
+      - Translate requirements into observable outcomes and domain invariants.
+      - Identify critical contracts, integration boundaries, and failure cases.
+      - Select the least expensive test scopes that can credibly verify those risks.
+    completionCriteria:
+      - Expected outcomes and important invariants are explicit.
+      - High-risk boundaries and failure conditions are identified.
+  - id: design-test-boundaries
+    title: Design Test Boundaries
+    objective: Decide how each behavior can be verified without unnecessary coupling.
+    activities:
+      - Choose isolated tests for domain and application policies.
+      - Identify adapter, persistence, contract, and end-to-end behaviors that require integration evidence.
+      - Define controlled test data and substitutes for external dependencies.
+    completionCriteria:
+      - Each important behavior has an appropriate test scope.
+      - External dependencies and nondeterministic inputs are controlled.
+  - id: implement-with-feedback
+    title: Implement with Test Feedback
+    objective: Add behavior and focused tests in short, verifiable increments.
+    activities:
+      - Add or update tests as behavior and contracts become clear.
+      - Run the focused tests for the changed behavior and resolve failures before expanding scope.
+      - Add integration or contract checks when behavior crosses a real technical or module boundary.
+    completionCriteria:
+      - New behavior is covered at the selected boundaries.
+      - Focused tests pass and failures are understood.
+  - id: verify-and-integrate
+    title: Verify and Integrate
+    objective: Confirm the complete change does not regress related behavior.
+    activities:
+      - Run the required full test suite and relevant quality checks.
+      - Review test names, assertions, and fixtures for behavior focus and repeatability.
+      - Record any intentionally deferred high-risk coverage with its rationale.
+    completionCriteria:
+      - Required checks pass or outstanding failures are reported explicitly.
+      - Test coverage reflects the identified risks and critical contracts.
+completionCriteria:
+  - The feature's observable behavior and key invariants are protected by repeatable tests.
+  - Relevant adapters and integration boundaries have focused verification.
+  - The required project test suite has been run before integration.
+references:
+  - id: specification.testing.strategy
+    relationship: depends-on
+  - id: pattern.testing.testing-by-boundary
+    relationship: implements
+  - id: rule.testing.deterministic-tests
+    relationship: related-to
+applicability:
+  projectLifecycle:
+    - greenfield
+tags:
+  - testing
+  - workflow
+  - greenfield
+  - feature-development

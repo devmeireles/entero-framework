@@ -1,0 +1,29 @@
+id: principle.testing.behavior-focused-tests
+kind: principle
+title: Behavior-Focused Tests
+version: 1.0.0
+status: active
+statement: >
+  Tests should protect meaningful behavior and architectural contracts rather
+  than freeze incidental implementation details.
+description: >
+  A useful test expresses an observable outcome, invariant, or boundary
+  contract that matters to users or maintainers. Test structure and scope
+  should reflect the behavior being protected.
+rationale: >
+  Tests coupled to private implementation details create noisy failures and
+  discourage safe refactoring, while behavior-focused tests provide reliable
+  feedback about regressions that matter.
+implications:
+  - Derive tests from requirements, domain invariants, risks, and externally visible contracts.
+  - Prefer assertions on observable outcomes over assertions on private call sequences.
+  - Keep tests focused enough that failures identify the behavior that regressed.
+  - Update tests when behavior changes intentionally rather than preserving obsolete expectations.
+references:
+  - id: specification.testing.strategy
+    relationship: related-to
+applicability: {}
+tags:
+  - testing
+  - behavior
+  - maintainability

@@ -1,0 +1,45 @@
+id: specification.testing.strategy
+kind: specification
+title: Risk-Based Testing Strategy
+version: 1.0.0
+status: active
+objective: >
+  Define a maintainable automated test portfolio that gives proportionate,
+  repeatable evidence for domain behavior, application flows, technical
+  adapters, and critical user-visible outcomes.
+requirements:
+  - Test cases must derive from observable requirements, domain invariants, contracts, or identified risks.
+  - Test scope must match the behavior being verified and use the least expensive credible test boundary.
+  - Domain policies and application use cases must be testable without requiring production infrastructure or delivery frameworks.
+  - Persistence, transport, and external-system adapters must have focused tests for their mapping and integration behavior.
+  - Public module or service contracts must be verified where incompatible changes could break consumers.
+  - Critical end-to-end workflows must be covered at a level appropriate to their business and operational risk.
+  - Test suites must control external dependencies and environmental inputs to produce repeatable results.
+  - Test failures must provide enough context to identify the failed behavior and relevant inputs.
+  - Test execution must be organized into feedback loops whose duration and coverage are appropriate for local development and continuous integration.
+  - The test portfolio must not depend on a fixed unit/integration/end-to-end ratio independent of system risks and architecture.
+  - Changes that alter behavior intentionally must update or replace affected tests rather than weakening assertions without justification.
+acceptanceCriteria:
+  - Important domain invariants have direct tests that do not require external infrastructure.
+  - Application flows have tests that can substitute declared external capabilities where real integration is not the behavior under test.
+  - Adapter behavior is exercised against the relevant technical boundary.
+  - Contract and end-to-end tests focus on high-risk boundaries and workflows.
+  - Test results are repeatable under controlled inputs and do not rely on test execution order.
+  - Developers can run focused tests for a changed area and the required full suite in continuous integration.
+  - A failing test identifies the relevant behavior and does not rely on unrelated implementation details.
+  - Test scope and runtime tradeoffs are documented when they materially affect development or release feedback.
+references:
+  - id: principle.testing.behavior-focused-tests
+    relationship: implements
+  - id: rule.testing.deterministic-tests
+    relationship: depends-on
+  - id: pattern.testing.testing-by-boundary
+    relationship: related-to
+  - id: specification.clean.application-use-case
+    relationship: related-to
+applicability: {}
+tags:
+  - testing
+  - quality
+  - risk
+  - verification

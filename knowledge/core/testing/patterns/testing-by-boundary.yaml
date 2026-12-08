@@ -1,0 +1,49 @@
+id: pattern.testing.testing-by-boundary
+kind: pattern
+title: Testing by Architectural Boundary
+version: 1.0.0
+status: active
+intent: >
+  Choose test scope and dependencies according to the behavior and
+  architectural boundary under test.
+context: >
+  Applications contain domain policies, use cases, adapters, module contracts,
+  and end-to-end flows with different feedback speed and fidelity requirements.
+problem: >
+  Applying one test style to every layer either makes the suite slow and
+  fragile or leaves important integration and boundary behavior unverified.
+solution: >
+  Test domain and application policies with fast isolated tests, verify
+  adapters and persistence with focused integration tests, check module or
+  service contracts at their boundaries, and reserve end-to-end tests for
+  critical user-visible workflows. Select the least expensive test that
+  gives credible evidence for the behavior in question.
+consequences:
+  - Most policy changes can receive fast feedback without infrastructure setup.
+  - Adapter and contract failures are detected at the boundary where they occur.
+  - Critical user journeys receive realistic validation without requiring every case to use a full system test.
+  - Multiple test scopes require clear ownership and suite execution policies.
+  - Excessive end-to-end coverage can make feedback slow and environment-sensitive.
+implementationGuidance:
+  - Test domain invariants and domain behavior without databases, web frameworks, or network services.
+  - Test use cases with explicit fakes or test doubles for their declared ports when the behavior does not require the real adapter.
+  - Use focused integration tests to verify adapter mapping, persistence behavior, and configuration against the real component boundary.
+  - Verify public module or service contracts independently of private implementation details.
+  - Use end-to-end tests for a small set of high-value user workflows and critical system wiring.
+  - Keep test data isolated and control time, randomness, and external dependencies.
+  - Avoid prescribing fixed test-type percentages; adjust the portfolio according to risk, runtime, and system boundaries.
+  - Run the fastest relevant tests during development and the complete required suite before integration or release.
+references:
+  - id: principle.testing.behavior-focused-tests
+    relationship: related-to
+  - id: rule.testing.deterministic-tests
+    relationship: related-to
+  - id: specification.clean.layer-boundaries
+    relationship: related-to
+applicability: {}
+tags:
+  - testing
+  - unit-tests
+  - integration-tests
+  - end-to-end-tests
+  - architecture

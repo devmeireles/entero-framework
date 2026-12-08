@@ -4,11 +4,18 @@ import type { Pattern } from "../../knowledge/pattern.js";
 import type { Principle } from "../../knowledge/principle.js";
 import type { Rule } from "../../knowledge/rule.js";
 import type { Specification } from "../../knowledge/specification.js";
+import type { Workflow } from "../../knowledge/workflow.js";
 import type { ResolutionResult } from "../../resolver/contracts/resolution-result.js";
 import type { GeneratedArtifact } from "../../generator/contracts/generated-artifact.js";
 import type { GeneratorAdapter } from "../../generator/contracts/generator-adapter.js";
+import {
+  formatWorkflowInstructionDetails,
+  formatWorkflowInstructionSummary,
+  requireWorkflow,
+} from "../core/workflow-formatting.js";
 
-type SupportedKnowledgeDocument = Principle | Rule | Specification | Pattern | AntiPattern;
+type SupportedKnowledgeDocument =
+  Principle | Rule | Specification | Pattern | AntiPattern | Workflow;
 
 function requireString(document: KnowledgeDocument, field: string): string {
   if (!(field in document) || typeof document[field as keyof KnowledgeDocument] !== "string") {
@@ -62,6 +69,9 @@ function narrowDocument(document: KnowledgeDocument): SupportedKnowledgeDocument
       requireStringArray(document, "consequences");
       requireStringArray(document, "recommendedAlternatives");
       break;
+    case "workflow":
+      requireWorkflow(document, "AGENTS.md");
+      break;
     default:
       throw new Error(`AGENTS.md adapter does not support document kind "${document.kind}".`);
   }
@@ -81,6 +91,8 @@ function formatDocument(document: SupportedKnowledgeDocument): string {
       return `- **${document.title}:** ${document.intent}`;
     case "anti-pattern":
       return `- **Avoid ${document.title}:** ${document.description}`;
+    case "workflow":
+      return formatWorkflowInstructionSummary(document);
   }
 }
 
@@ -109,6 +121,8 @@ function formatDetails(document: SupportedKnowledgeDocument): readonly string[] 
         ...document.symptoms.map((item) => `  - Symptom: ${item}`),
         ...document.recommendedAlternatives.map((item) => `  - Alternative: ${item}`),
       ];
+    case "workflow":
+      return formatWorkflowInstructionDetails(document);
   }
 }
 
@@ -137,6 +151,7 @@ export class AgentsMdAdapter implements GeneratorAdapter {
       { kind: "specification", title: "Specifications" },
       { kind: "pattern", title: "Patterns" },
       { kind: "anti-pattern", title: "Anti-patterns" },
+      { kind: "workflow", title: "Workflows" },
     ] as const;
 
     for (const section of sections) {

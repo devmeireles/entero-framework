@@ -1,0 +1,73 @@
+id: workflow.testing.brownfield
+kind: workflow
+title: Brownfield Change Testing Workflow
+version: 1.0.0
+status: active
+objective: >
+  Reduce regression risk while changing an existing system by establishing
+  relevant behavior, adding focused characterization coverage, and expanding
+  verification around the changed boundaries.
+trigger: >
+  Use when modifying an existing capability whose behavior, dependencies, or
+  architectural boundaries are only partially documented or tested.
+phases:
+  - id: inspect-and-assess
+    title: Inspect and Assess Risk
+    objective: Understand the affected behavior and the safest way to verify it.
+    activities:
+      - Trace the behavior through its entry point, application flow, domain policies, and external adapters.
+      - Inspect existing tests and identify gaps around the change.
+      - Distinguish intended behavior from accidental legacy behavior before preserving it.
+    completionCriteria:
+      - The affected behavior and relevant dependencies are mapped.
+      - Important risks and unknowns are recorded.
+  - id: establish-characterization
+    title: Establish Characterization Coverage
+    objective: Capture relevant current behavior before changing code when that behavior is uncertain.
+    activities:
+      - Add focused tests around the behavior that must remain stable.
+      - Use representative inputs and assert observable outputs or side effects.
+      - Mark undesirable behavior for correction instead of codifying it as a permanent contract.
+    completionCriteria:
+      - Existing behavior relevant to the change can be checked repeatably.
+      - Undesired behavior is distinguished from behavior that must be preserved.
+  - id: change-in-small-steps
+    title: Change in Small Steps
+    objective: Make the required change while retaining fast regression feedback.
+    activities:
+      - Run relevant tests before changes to establish the current baseline.
+      - Make focused changes and rerun the narrowest relevant tests after each meaningful step.
+      - Add tests for corrected behavior and any newly exposed domain or boundary invariant.
+    completionCriteria:
+      - Each meaningful change has focused verification.
+      - Failures are resolved or reported without being hidden by weakened assertions.
+  - id: verify-regression
+    title: Verify Regression and Boundaries
+    objective: Confirm the change works with the surrounding system and does not widen coupling.
+    activities:
+      - Run integration, contract, and end-to-end tests relevant to the changed boundaries.
+      - Run the required full suite and project quality checks before integration.
+      - Review temporary characterization tests and retain, refine, or remove them based on their lasting value.
+    completionCriteria:
+      - Relevant integration boundaries and existing behavior are verified.
+      - Required checks pass or failures are reported explicitly.
+      - Retained tests express supported behavior rather than incidental implementation details.
+completionCriteria:
+  - The change has focused tests for the modified behavior and its important boundaries.
+  - Regression risk and any remaining unknown behavior are made explicit.
+  - The required project test suite has been run before integration.
+references:
+  - id: specification.testing.strategy
+    relationship: depends-on
+  - id: pattern.testing.testing-by-boundary
+    relationship: implements
+  - id: rule.testing.deterministic-tests
+    relationship: related-to
+applicability:
+  projectLifecycle:
+    - brownfield
+tags:
+  - testing
+  - workflow
+  - brownfield
+  - regression

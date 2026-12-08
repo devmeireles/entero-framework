@@ -1,0 +1,64 @@
+id: pattern.ddd.value-object
+kind: pattern
+title: Value Object
+version: 1.0.0
+status: active
+
+intent: >
+  Represent a domain concept whose identity is defined by its attributes
+  and whose validity is protected by the type itself.
+
+context: >
+  The domain contains concepts such as a monetary amount, date range,
+  address, or measurement that have domain meaning and must obey constraints.
+
+problem: >
+  Representing meaningful values as unrelated primitives spreads validation,
+  permits invalid combinations, and makes domain operations depend on
+  implementation details rather than domain concepts.
+
+solution: >
+  Model the concept as an immutable value object that validates its
+  invariants when created, compares by its meaningful values, and exposes
+  operations that preserve those invariants.
+
+consequences:
+  - Domain concepts and their constraints are explicit in the model.
+  - Invalid values can be rejected at a well-defined boundary.
+  - Value-based equality supports clear comparison semantics.
+  - Creating a dedicated type for every primitive can add unnecessary complexity when no domain meaning or invariant exists.
+  - Immutability may require creating new values for transformations rather than mutating existing instances.
+
+implementationGuidance:
+  - Use a value object when a value has domain meaning, validation rules, or operations that should travel together.
+  - Make state immutable after successful construction.
+  - Validate invariants at construction or through an explicit creation operation that cannot produce an invalid instance.
+  - Define equality using the attributes that give the concept its domain meaning.
+  - Keep behavior that transforms the value inside the type when it naturally belongs to that concept.
+  - Avoid exposing persistence, serialization, or framework concerns in the domain contract.
+  - Do not wrap primitive values in types that have no distinct domain semantics or invariant.
+  - Test valid construction, rejected invalid values, equality, and invariant-preserving operations.
+
+references:
+  - id: specification.ddd.value-object
+    relationship: implements
+  - id: principle.ddd.domain-model-centrality
+    relationship: related-to
+  - id: principle.ddd.ubiquitous-language
+    relationship: related-to
+  - id: rule.domain.no-framework-dependencies
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - ddd
+  - domain-modeling
+  - value-object
+  - immutability

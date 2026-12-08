@@ -1,0 +1,13 @@
+id: workflow.testing.invalid
+kind: workflow
+title: Invalid Workflow
+version: 1.0.0
+status: active
+objective: Invalid fixture.
+trigger: Test schema validation.
+phases: []
+completionCriteria:
+  - This fixture must not load.
+references: []
+applicability: {}
+tags: []

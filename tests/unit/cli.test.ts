@@ -79,6 +79,32 @@ describe("Entero CLI initialization", () => {
     });
   });
 
+  it("accepts repeatable profiles through the CLI parser", async () => {
+    const directory = await createTemporaryDirectory();
+
+    await expect(
+      runCli(
+        [
+          "init",
+          "--profile",
+          "typescript/node",
+          "--profile",
+          "typescript/next",
+          "--lifecycle",
+          "brownfield",
+        ],
+        directory,
+      ),
+    ).resolves.toBe(0);
+
+    const manifestContent = await readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8");
+
+    expect(parse(manifestContent)).toMatchObject({
+      profiles: ["typescript/node", "typescript/next"],
+      projectLifecycle: "brownfield",
+    });
+  });
+
   it("does not overwrite an existing Manifest", async () => {
     const directory = await createTemporaryDirectory();
 
@@ -132,6 +158,20 @@ describe("Entero CLI command dispatch", () => {
     expect(error).toHaveBeenCalled();
   });
 
+  it("uses Commander help output for command help", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await expect(runCli(["--help"])).resolves.toBe(0);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("Usage: entero"));
+  });
+
+  it("returns a non-zero exit code for an unknown option", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["generate", "--unknown"])).resolves.toBe(1);
+    expect(error).toHaveBeenCalled();
+  });
+
   it("generates the default generic artifact", async () => {
     const directory = await createTemporaryDirectory();
     await initializeProject([], directory);
@@ -141,6 +181,28 @@ describe("Entero CLI command dispatch", () => {
     const generatedPath = resolve(directory, ".entero", "generated", "knowledge.md");
     await expect(readFile(generatedPath, "utf8")).resolves.toContain(
       "Entero Architecture Knowledge",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Clean Architecture Layer Boundaries",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Ports and Adapters");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Value Object");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Domain Event");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Modular Monolith Module API Boundary",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain("In-Process Module API");
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Modular Monolith Deployment Unit",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Modular Monolith Application Composition Root",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Greenfield Feature Testing Workflow",
+    );
+    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
+      "Workflow completion criteria",
     );
   });
 
@@ -153,6 +215,23 @@ describe("Entero CLI command dispatch", () => {
     await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
       "# AGENTS.md",
     );
+    await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
+      "Greenfield Feature Testing Workflow",
+    );
+    await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
+      "Phase 1: Clarify Behavior and Risk",
+    );
+  });
+
+  it("generates the brownfield workflow for brownfield projects", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject(["--lifecycle", "brownfield"], directory);
+
+    await expect(runCli(["generate"], directory)).resolves.toBe(0);
+
+    await expect(
+      readFile(resolve(directory, ".entero", "generated", "knowledge.md"), "utf8"),
+    ).resolves.toContain("Brownfield Change Testing Workflow");
   });
 
   it.each([
@@ -167,6 +246,11 @@ describe("Entero CLI command dispatch", () => {
 
     const content = await readFile(resolve(directory, relativePath), "utf8");
     expect(content).toContain("Project Context");
+    expect(content).toContain("Greenfield Feature Testing Workflow");
+    expect(content).toContain("Phase 1: Clarify Behavior and Risk");
+    expect(content).toContain(
+      "Translate requirements into observable outcomes and domain invariants.",
+    );
   });
 
   it("returns a non-zero exit code when generate cannot use the current project", async () => {

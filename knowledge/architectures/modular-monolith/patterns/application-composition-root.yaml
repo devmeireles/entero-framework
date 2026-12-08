@@ -1,0 +1,71 @@
+id: pattern.modular-monolith.application-composition-root
+kind: pattern
+title: Modular Monolith Application Composition Root
+version: 1.0.0
+status: active
+
+intent: >
+  Assemble module APIs, use cases, infrastructure adapters, and application
+  lifecycle in one explicit location without leaking concrete wiring into
+  inner policies.
+
+context: >
+  A modular monolith contains multiple modules in one application process.
+  The application must provide concrete dependencies to each module and
+  coordinate startup and shutdown for the complete deployment unit.
+
+problem: >
+  Scattered construction logic, hidden global service locators, or
+  module-to-module construction can obscure dependency direction, create
+  cycles, and make the application composition difficult to inspect or test.
+
+solution: >
+  Use an outer application entry point or composition root to construct
+  infrastructure adapters, provide them to the owning modules through their
+  declared contracts, expose module APIs to consumers, and coordinate
+  application startup and shutdown. Keep business behavior in domain and
+  application layers rather than in the composition code.
+
+consequences:
+  - Concrete dependency selection and module connections are visible in one application-level boundary.
+  - Modules can be tested with alternate adapters without changing their inner policies.
+  - Application lifecycle and required module composition can be reviewed and verified.
+  - A large composition root can become difficult to maintain if modules expose overly broad construction APIs.
+  - Explicit wiring may require more setup code than hidden global lookup mechanisms.
+
+implementationGuidance:
+  - Place the composition root in an outer application or runtime layer.
+  - Construct concrete infrastructure adapters at the composition boundary and pass them through explicit module or use-case contracts.
+  - Expose only consumer-facing module APIs to other modules.
+  - Keep domain rules, use-case decisions, and business workflow orchestration out of the composition root.
+  - Avoid module self-registration through hidden global state or a service locator.
+  - Make configuration and lifecycle dependencies explicit, including startup and shutdown responsibilities.
+  - Keep module construction interfaces focused so the root does not need to know about private module internals.
+  - Test the composed application sufficiently to detect missing bindings and invalid startup configuration.
+  - Do not make the composition root a framework-specific dependency of inner layers.
+
+references:
+  - id: specification.modular-monolith.deployment-unit
+    relationship: related-to
+  - id: specification.modular-monolith.module-boundaries
+    relationship: implements
+  - id: pattern.modular-monolith.in-process-module-api
+    relationship: related-to
+  - id: principle.clean-architecture.dependency-rule
+    relationship: related-to
+  - id: specification.clean.layer-boundaries
+    relationship: implements
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - modular-monolith
+  - composition-root
+  - dependency-injection
+  - application-lifecycle

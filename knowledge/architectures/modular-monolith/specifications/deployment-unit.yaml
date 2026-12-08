@@ -1,0 +1,52 @@
+id: specification.modular-monolith.deployment-unit
+kind: specification
+title: Modular Monolith Deployment Unit
+version: 1.0.0
+status: active
+
+objective: >
+  Define how a modular monolith preserves internal module boundaries while
+  remaining one independently deployable application.
+
+requirements:
+  - The application must be buildable and deployable as one coordinated application unit.
+  - Internal modules must not require independent service discovery or network communication to interact within the application.
+  - The application may run multiple replicas, but each replica must represent the same deployable application composition.
+  - Module boundaries must not imply that each module requires a separate process, container, database server, or deployment pipeline.
+  - Each module must retain logical ownership of its domain model, data, and contracts even when physical infrastructure is shared.
+  - Shared infrastructure such as a database server or connection pool must not grant modules unrestricted access to each other's owned data.
+  - Application-wide startup, shutdown, and configuration must account for the modules and infrastructure components that make up the deployed unit.
+  - The deployment and scaling strategy must operate on the application as a whole unless the system is deliberately evolved into independently deployable services.
+  - The architecture must be reconsidered when independent module deployment, scaling, or operational ownership becomes a concrete requirement rather than a speculative future possibility.
+
+acceptanceCriteria:
+  - The application can be built and released through one coordinated deployment process.
+  - All modules required by a deployment are present and composed in each application instance.
+  - Inter-module calls do not depend on network addresses or service discovery within the monolith.
+  - Logical module data ownership is documented and enforced even if physical storage is shared.
+  - Shared infrastructure access does not bypass module contracts.
+  - Replicas run the same application composition and can be scaled through the application's deployment mechanism.
+  - Module boundaries are not treated as a requirement to split the application into services.
+  - Decisions to extract a module into a separately deployed service identify an actual operational or organizational driver and the resulting consistency and communication tradeoffs.
+
+references:
+  - id: specification.modular-monolith.module-boundaries
+    relationship: depends-on
+  - id: pattern.modular-monolith.in-process-module-api
+    relationship: related-to
+  - id: specification.clean.layer-boundaries
+    relationship: related-to
+
+applicability:
+  architectures:
+    - modular-monolith
+  profiles: []
+  projectLifecycle:
+    - greenfield
+    - brownfield
+
+tags:
+  - modular-monolith
+  - deployment
+  - runtime
+  - operations

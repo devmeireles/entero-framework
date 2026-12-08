@@ -1,398 +1,141 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { basename, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { Command, CommanderError, Option } from "commander";
 
-import { stringify } from "yaml";
+import {
+  initializeProjectWithOptions,
+  resolveInitCommandOptions,
+  type InitCommandOptions,
+} from "./project-initializer.js";
+import {
+  generateProjectWithOptions,
+  type GenerateAdapter,
+  type GenerateCommandOptions,
+  type GenerateOptions,
+} from "./project-generator.js";
+import { validateProject } from "./project-validator.js";
 
-import type { ProjectLifecycle } from "../resolver/contracts/resolution-context.js";
-import { KnowledgeResolver } from "../resolver/knowledge-resolver.js";
-import { buildKnowledgeRegistry } from "../registry/knowledge-registry-builder.js";
-import { createRuleDocumentLoader } from "../registry/rule-document-loader.js";
-import { createPrincipleDocumentLoader } from "../registry/principle-document-loader.js";
-import { createSpecificationDocumentLoader } from "../registry/specification-document-loader.js";
-import { createPatternDocumentLoader } from "../registry/pattern-document-loader.js";
-import { createAntiPatternDocumentLoader } from "../registry/anti-pattern-document-loader.js";
-import { loadProjectManifest } from "../manifest/project-manifest-loader.js";
-import { ValidationEngine } from "../validator/validation-engine.js";
-import { ArtifactWriter } from "../generator/artifact-writer.js";
-import { KnowledgeGenerator } from "../generator/knowledge-generator.js";
-import { GenericMarkdownAdapter } from "../adapters/generic/generic-markdown-adapter.js";
-import { AgentsMdAdapter } from "../adapters/agents-md/agents-md-adapter.js";
-import { CodexAdapter } from "../adapters/codex/codex-adapter.js";
-import { CopilotAdapter } from "../adapters/copilot/copilot-adapter.js";
-import { ClaudeAdapter } from "../adapters/claude/claude-adapter.js";
-import type { ProjectManifest } from "../manifest/project-manifest.js";
-import type { ResolutionResult } from "../resolver/contracts/resolution-result.js";
+export { initializeProject } from "./project-initializer.js";
+export { generateProject } from "./project-generator.js";
+export { validateProject } from "./project-validator.js";
 
-const FRAMEWORK_ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const GENERATE_ADAPTERS: readonly GenerateAdapter[] = [
+  "generic",
+  "agents-md",
+  "codex",
+  "copilot",
+  "claude",
+];
 
-interface InitOptions {
-  readonly name: string;
-  readonly architecture: string;
-  readonly profiles: readonly string[];
-  readonly lifecycle: ProjectLifecycle;
-}
+class CommandValidationFailure extends Error {}
 
-function printHelp(): void {
-  console.log(`
-Entero Framework
+function resolveGenerateOptions(options: GenerateCommandOptions): GenerateOptions {
+  const adapter = options.adapter ?? "generic";
 
-Usage:
-  entero <command> [options]
-
-Commands:
-  init       Initialize Entero in the current project
-  validate   Validate project architecture
-  generate   Generate architecture instructions
-  help       Show this help message
-
-Init options:
-  --name <name>              Project name (defaults to current directory name)
-  --architecture <name>      Architecture (defaults to modular-monolith)
-  --profile <name>            Technology profile (repeatable; defaults to none)
-  --lifecycle <name>          greenfield or brownfield (defaults to greenfield)
-
-Generate options:
-  --adapter <name>            Adapter: generic, agents-md, codex, copilot, claude
-  --output <path>             Output directory (defaults to .entero/generated)
-
-General options:
-  --help, -h                 Show this help message
-  --version, -v              Show version
-
-Examples:
-  entero init --architecture modular-monolith --profile typescript/node
-  entero init --lifecycle brownfield
-  entero validate
-  entero generate
-`);
-}
-
-interface GenerateOptions {
-  readonly adapter: "generic" | "agents-md" | "codex" | "copilot" | "claude";
-  readonly output: string | undefined;
-}
-
-function parseGenerateOptions(args: readonly string[]): GenerateOptions {
-  let adapter: "generic" | "agents-md" | "codex" | "copilot" | "claude" = "generic";
-  let output: string | undefined;
-
-  for (let index = 0; index < args.length; index += 1) {
-    const argument = args[index];
-
-    if (argument === "--adapter") {
-      const value = readOption(args, index, argument);
-      if (
-        value !== "generic" &&
-        value !== "agents-md" &&
-        value !== "codex" &&
-        value !== "copilot" &&
-        value !== "claude"
-      ) {
-        throw new Error(`Unknown generate adapter "${value}".`);
-      }
-      adapter = value;
-      index += 1;
-      continue;
-    }
-
-    if (argument === "--output") {
-      output = readOption(args, index, argument);
-      index += 1;
-      continue;
-    }
-
-    throw new Error(`Unknown generate option: ${argument}`);
-  }
-
-  return { adapter, output };
-}
-
-function readOption(args: readonly string[], index: number, option: string): string {
-  const value = args[index + 1];
-
-  if (value === undefined || value.startsWith("--")) {
-    throw new Error(`Option "${option}" requires a value.`);
-  }
-
-  return value;
-}
-
-function parseInitOptions(args: readonly string[], workingDirectory: string): InitOptions {
-  let name = basename(resolve(workingDirectory));
-  let architecture = "modular-monolith";
-  let lifecycle: ProjectLifecycle = "greenfield";
-  const profiles: string[] = [];
-
-  for (let index = 0; index < args.length; index += 1) {
-    const argument = args[index];
-
-    if (argument === "--name") {
-      name = readOption(args, index, argument);
-      index += 1;
-      continue;
-    }
-
-    if (argument === "--architecture") {
-      architecture = readOption(args, index, argument);
-      index += 1;
-      continue;
-    }
-
-    if (argument === "--profile") {
-      profiles.push(readOption(args, index, argument));
-      index += 1;
-      continue;
-    }
-
-    if (argument === "--lifecycle") {
-      const value = readOption(args, index, argument);
-
-      if (value !== "greenfield" && value !== "brownfield") {
-        throw new Error(`Invalid lifecycle "${value}". Expected greenfield or brownfield.`);
-      }
-
-      lifecycle = value;
-      index += 1;
-      continue;
-    }
-
-    throw new Error(`Unknown init option: ${argument}`);
-  }
-
-  if (name.trim().length === 0) {
-    throw new Error("Project name cannot be empty.");
-  }
-
-  if (!/^[a-z][a-z0-9-]*$/.test(architecture)) {
-    throw new Error(
-      `Invalid architecture "${architecture}". Use lowercase letters, numbers, and hyphens.`,
-    );
-  }
-
-  for (const profile of profiles) {
-    if (!/^[a-z][a-z0-9-]*(\/[a-z][a-z0-9-]*)+$/.test(profile)) {
-      throw new Error(`Invalid profile "${profile}". Expected a path such as typescript/node.`);
-    }
-  }
-
-  if (new Set(profiles).size !== profiles.length) {
-    throw new Error("Duplicate profiles are not allowed.");
+  if (!GENERATE_ADAPTERS.includes(adapter)) {
+    throw new Error(`Unknown generate adapter "${adapter}".`);
   }
 
   return {
-    name,
-    architecture,
-    profiles,
-    lifecycle,
+    adapter,
+    output: options.output,
   };
 }
 
-export async function initializeProject(
-  args: readonly string[],
-  workingDirectory: string = process.cwd(),
-): Promise<void> {
-  const options = parseInitOptions(args, workingDirectory);
-  const enteroDirectory = resolve(workingDirectory, ".entero");
-  const manifestPath = resolve(enteroDirectory, "manifest.yaml");
-
-  await mkdir(resolve(enteroDirectory, "decisions"), {
-    recursive: true,
-  });
-
-  const manifest = {
-    manifestVersion: 1,
-    project: {
-      name: options.name,
-    },
-    architecture: options.architecture,
-    profiles: options.profiles,
-    projectLifecycle: options.lifecycle,
-  };
-
-  try {
-    await writeFile(manifestPath, stringify(manifest), {
-      encoding: "utf8",
-      flag: "wx",
+function createProgram(workingDirectory: string): Command {
+  const program = new Command();
+  const configureCommand = (command: Command): Command =>
+    command.exitOverride().configureOutput({
+      writeOut: (message) => console.log(message.trimEnd()),
+      writeErr: () => undefined,
     });
-  } catch (error: unknown) {
-    if (typeof error === "object" && error !== null && "code" in error && error.code === "EEXIST") {
-      throw new Error(`Project Manifest already exists at "${manifestPath}". It was not modified.`);
+
+  configureCommand(program)
+    .name("entero")
+    .description("Agent-first architecture guidance and validation")
+    .version("0.1.0", "-v, --version", "Show version")
+    .showHelpAfterError(false);
+
+  const initCommand = configureCommand(
+    program
+      .command("init")
+      .description("Initialize Entero in the current project")
+      .option("--name <name>", "Project name")
+      .option("--architecture <name>", "Architecture", "modular-monolith")
+      .option(
+        "--profile <name>",
+        "Technology profile (repeatable)",
+        (value: string, previous: string[]) => [...previous, value],
+        [],
+      )
+      .addOption(
+        new Option("--lifecycle <name>", "Project lifecycle")
+          .choices(["greenfield", "brownfield"])
+          .default("greenfield"),
+      ),
+  );
+  initCommand.action(async (options: InitCommandOptions) => {
+    await initializeProjectWithOptions(
+      resolveInitCommandOptions(options, workingDirectory),
+      workingDirectory,
+    );
+  });
+
+  const validateCommand = configureCommand(
+    program.command("validate").description("Validate project architecture"),
+  );
+  validateCommand.action(async () => {
+    const passed = await validateProject(workingDirectory);
+
+    if (!passed) {
+      throw new CommandValidationFailure();
     }
-
-    throw error;
-  }
-
-  console.log(`Entero initialized in "${workingDirectory}".`);
-  console.log(`Project Manifest: ${manifestPath}`);
-  console.log("Review the Manifest before running entero validate.");
-}
-
-async function resolveProject(workingDirectory: string): Promise<{
-  readonly manifest: ProjectManifest;
-  readonly resolution: ResolutionResult;
-}> {
-  const manifestPath = resolve(workingDirectory, ".entero", "manifest.yaml");
-  const manifestSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "project-manifest.schema.json");
-  const commonSchemaPath = resolve(FRAMEWORK_ROOT, "schemas", "knowledge-document.schema.json");
-  const manifest = await loadProjectManifest(manifestPath, manifestSchemaPath);
-  const registry = await buildKnowledgeRegistry({
-    knowledgeDirectory: resolve(FRAMEWORK_ROOT, "knowledge"),
-    loaders: [
-      createRuleDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "rule.schema.json"),
-        commonSchemaPath,
-      }),
-      createPrincipleDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "principle.schema.json"),
-        commonSchemaPath,
-      }),
-      createSpecificationDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "specification.schema.json"),
-        commonSchemaPath,
-      }),
-      createPatternDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "pattern.schema.json"),
-        commonSchemaPath,
-      }),
-      createAntiPatternDocumentLoader({
-        schemaPath: resolve(FRAMEWORK_ROOT, "schemas", "anti-pattern.schema.json"),
-        commonSchemaPath,
-      }),
-    ],
-  });
-  const resolver = new KnowledgeResolver(registry);
-  const resolution = resolver.resolve({
-    architecture: manifest.architecture,
-    profiles: manifest.profiles,
-    projectLifecycle: manifest.projectLifecycle,
   });
 
-  return { manifest, resolution };
-}
-
-export async function validateProject(workingDirectory: string = process.cwd()): Promise<boolean> {
-  const { manifest, resolution } = await resolveProject(workingDirectory);
-
-  const engine = new ValidationEngine();
-  const report = await engine.validate({
-    manifest,
-    resolution,
-  });
-
-  console.log(`\nEntero validation: ${report.passed ? "PASSED" : "FAILED"}`);
-  console.log(`Documents resolved: ${resolution.documents.length}`);
-
-  if (report.issues.length > 0) {
-    for (const issue of report.issues) {
-      const document = issue.documentId ? ` [${issue.documentId}]` : "";
-
-      console.log(`  ${issue.severity.toUpperCase()} ${issue.code}${document}: ${issue.message}`);
-    }
-  } else {
-    console.log("  No validation issues found.");
-  }
-
-  console.log(
-    `\nSummary: ${report.summary.errors} error(s), ` +
-      `${report.summary.warnings} warning(s), ` +
-      `${report.summary.infos} info(s).`,
+  const generateCommand = configureCommand(
+    program
+      .command("generate")
+      .description("Generate architecture instructions")
+      .addOption(
+        new Option("--adapter <name>", "Output adapter")
+          .choices([...GENERATE_ADAPTERS])
+          .default("generic"),
+      )
+      .option("--output <path>", "Output directory"),
   );
-
-  return report.passed;
-}
-
-export async function generateProject(
-  args: readonly string[],
-  workingDirectory: string = process.cwd(),
-): Promise<readonly string[]> {
-  const options = parseGenerateOptions(args);
-  const { manifest, resolution } = await resolveProject(workingDirectory);
-  const validation = await new ValidationEngine().validate({
-    manifest,
-    resolution,
+  generateCommand.action(async (options: GenerateCommandOptions) => {
+    await generateProjectWithOptions(resolveGenerateOptions(options), workingDirectory);
   });
 
-  if (!validation.passed) {
-    const errors = validation.issues
-      .filter((issue) => issue.severity === "error")
-      .map((issue) => `${issue.code}: ${issue.message}`)
-      .join("\n");
-
-    throw new Error(`Generation blocked by validation errors.\n${errors}`);
-  }
-
-  console.log(
-    `Entero validation: PASSED (${validation.summary.errors} error(s), ` +
-      `${validation.summary.warnings} warning(s)).`,
-  );
-  console.log(`Documents resolved: ${resolution.documents.length}`);
-
-  const adapter =
-    options.adapter === "generic"
-      ? new GenericMarkdownAdapter()
-      : options.adapter === "agents-md"
-        ? new AgentsMdAdapter()
-        : options.adapter === "codex"
-          ? new CodexAdapter()
-          : options.adapter === "copilot"
-            ? new CopilotAdapter()
-            : new ClaudeAdapter();
-
-  const generator = new KnowledgeGenerator(adapter);
-  const artifacts = generator.generate(resolution);
-  const outputDirectory = resolve(
-    workingDirectory,
-    options.output ?? (options.adapter === "generic" ? ".entero/generated" : "."),
-  );
-  const writtenPaths = await new ArtifactWriter().write(outputDirectory, artifacts);
-
-  console.log(`Entero generation: ${artifacts.length} artifact(s).`);
-  for (const path of writtenPaths) {
-    console.log(`  ${path}`);
-  }
-
-  return writtenPaths;
+  return program;
 }
 
 export async function runCli(
   args: readonly string[],
   workingDirectory: string = process.cwd(),
 ): Promise<number> {
-  const [command, ...commandArgs] = args;
+  const program = createProgram(workingDirectory);
+
+  if (args.length === 0) {
+    program.outputHelp();
+    return 0;
+  }
 
   try {
-    if (command === undefined || command === "help" || command === "--help" || command === "-h") {
-      printHelp();
-      return 0;
+    await program.parseAsync([...args], { from: "user" });
+    return 0;
+  } catch (error: unknown) {
+    if (error instanceof CommandValidationFailure) {
+      return 1;
     }
 
-    if (command === "--version" || command === "-v") {
-      console.log("Entero Framework v0.1.0");
-      return 0;
-    }
-
-    if (command === "init") {
-      await initializeProject(commandArgs, workingDirectory);
-      return 0;
-    }
-
-    if (command === "validate") {
-      if (commandArgs.length > 0) {
-        throw new Error(`Unknown validate option: ${commandArgs[0]}`);
+    if (error instanceof CommanderError) {
+      if (error.code === "commander.helpDisplayed" || error.code === "commander.version") {
+        return 0;
       }
 
-      const passed = await validateProject(workingDirectory);
-      return passed ? 0 : 1;
+      console.error(`Entero: ${error.message}`);
+      return error.exitCode;
     }
 
-    if (command === "generate") {
-      await generateProject(commandArgs, workingDirectory);
-      return 0;
-    }
-
-    throw new Error(`Unknown command: ${command}`);
-  } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
 
     console.error(`Entero: ${message}`);
