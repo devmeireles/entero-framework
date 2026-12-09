@@ -10,6 +10,11 @@ import type { Workflow } from "../../knowledge/workflow.js";
 import type { ResolutionResult } from "../../resolver/contracts/resolution-result.js";
 import type { GeneratedArtifact } from "../../generator/contracts/generated-artifact.js";
 import {
+  getBundleIndexLinks,
+  getBundleRelativePath,
+  groupKnowledgeDocuments,
+} from "./knowledge-bundles.js";
+import {
   formatWorkflowInstructionDetails,
   formatWorkflowInstructionSummary,
   requireWorkflow,
@@ -161,14 +166,45 @@ function formatDetails(document: SupportedKnowledgeDocument): readonly string[] 
   }
 }
 
+const sections = [
+  { kind: "principle", title: "Principles" },
+  { kind: "rule", title: "Rules" },
+  { kind: "specification", title: "Specifications" },
+  { kind: "pattern", title: "Patterns" },
+  { kind: "anti-pattern", title: "Anti-patterns" },
+  { kind: "glossary", title: "Glossary" },
+  { kind: "technology-profile", title: "Technology Profiles" },
+  { kind: "workflow", title: "Workflows" },
+] as const;
+
+function formatBundle(documents: readonly SupportedKnowledgeDocument[]): string[] {
+  const lines: string[] = [];
+
+  for (const section of sections) {
+    const sectionDocuments = documents.filter((document) => document.kind === section.kind);
+    if (sectionDocuments.length === 0) {
+      continue;
+    }
+
+    lines.push(`## ${section.title}`, "");
+    for (const document of sectionDocuments) {
+      lines.push(formatDocument(document), ...formatDetails(document), "");
+    }
+  }
+
+  return lines;
+}
+
 export function formatProviderMarkdown(
   adapterId: string,
   title: string,
   relativePath: string,
   resolution: ResolutionResult,
-): GeneratedArtifact {
+): readonly GeneratedArtifact[] {
   const documents = resolution.documents.map(({ document }) => narrowDocument(document, adapterId));
-  const lines = [
+  const bundles = groupKnowledgeDocuments(documents);
+  const bundleDirectory = ".entero/generated/knowledge";
+  const indexLines = [
     `# ${title}`,
     "",
     "## Project Context",
@@ -183,34 +219,33 @@ export function formatProviderMarkdown(
     ...(resolution.context.projectDescription
       ? [`- Project description: ${JSON.stringify(resolution.context.projectDescription)}`]
       : []),
+    "",
+    "## Entero knowledge files",
+    "",
+    "Read the knowledge files relevant to the task before planning or changing the project.",
+    ...getBundleIndexLinks(relativePath, bundles, bundleDirectory),
   ];
-  const sections = [
-    { kind: "principle", title: "Principles" },
-    { kind: "rule", title: "Rules" },
-    { kind: "specification", title: "Specifications" },
-    { kind: "pattern", title: "Patterns" },
-    { kind: "anti-pattern", title: "Anti-patterns" },
-    { kind: "glossary", title: "Glossary" },
-    { kind: "technology-profile", title: "Technology Profiles" },
-    { kind: "workflow", title: "Workflows" },
-  ] as const;
 
-  for (const section of sections) {
-    const sectionDocuments = documents.filter((document) => document.kind === section.kind);
-
-    if (sectionDocuments.length === 0) {
-      continue;
-    }
-
-    lines.push("", `## ${section.title}`, "");
-
-    for (const document of sectionDocuments) {
-      lines.push(formatDocument(document), ...formatDetails(document));
-    }
-  }
-
-  return {
-    relativePath,
-    content: `${lines.join("\n").trimEnd()}\n`,
-  };
+  return [
+    {
+      relativePath,
+      content: `${indexLines.join("\n").trimEnd()}\n`,
+    },
+    ...bundles.map((bundle) => {
+      const bundleDocuments = bundle.documents.map((document) =>
+        narrowDocument(document, adapterId),
+      );
+      const bundleLines = [
+        `# ${bundle.title}`,
+        "",
+        bundle.description,
+        "",
+        ...formatBundle(bundleDocuments),
+      ];
+      return {
+        relativePath: getBundleRelativePath(bundle, bundleDirectory),
+        content: `${bundleLines.join("\n").trimEnd()}\n`,
+      };
+    }),
+  ];
 }

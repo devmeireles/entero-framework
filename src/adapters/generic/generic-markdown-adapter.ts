@@ -10,6 +10,11 @@ import type { Workflow } from "../../knowledge/workflow.js";
 import type { ResolutionResult } from "../../resolver/contracts/resolution-result.js";
 import type { GeneratedArtifact } from "../../generator/contracts/generated-artifact.js";
 import type { GeneratorAdapter } from "../../generator/contracts/generator-adapter.js";
+import {
+  getBundleIndexLinks,
+  getBundleRelativePath,
+  groupKnowledgeDocuments,
+} from "../core/knowledge-bundles.js";
 import { formatWorkflowMarkdown, requireWorkflow } from "../core/workflow-formatting.js";
 import { formatGlossaryMarkdown, requireGlossary } from "../core/glossary-formatting.js";
 import {
@@ -261,14 +266,34 @@ const sections = [
   { kind: "workflow", title: "Workflows" },
 ] as const;
 
+function formatDocumentGroup(documents: readonly SupportedKnowledgeDocument[]): string[] {
+  const lines: string[] = [];
+
+  for (const section of sections) {
+    const sectionDocuments = documents.filter((document) => document.kind === section.kind);
+    if (sectionDocuments.length === 0) {
+      continue;
+    }
+
+    lines.push(`## ${section.title}`, "");
+    for (const document of sectionDocuments) {
+      lines.push(formatDocument(document), "");
+    }
+  }
+
+  return lines;
+}
+
 export class GenericMarkdownAdapter implements GeneratorAdapter {
   public readonly id = "generic";
 
   public generate(resolution: ResolutionResult): readonly GeneratedArtifact[] {
     const documents = resolution.documents.map(({ document }) => narrowDocument(document));
-
-    const lines = [
-      "# Entero Architecture Knowledge",
+    const bundles = groupKnowledgeDocuments(documents);
+    const indexPath = "knowledge.md";
+    const bundleDirectory = "knowledge";
+    const indexLines = [
+      "# Entero Architecture Guidance",
       "",
       "## Project Context",
       "",
@@ -283,29 +308,34 @@ export class GenericMarkdownAdapter implements GeneratorAdapter {
         ? [`- Project description: ${JSON.stringify(resolution.context.projectDescription)}`]
         : []),
       "",
-      "This document contains the architecture knowledge resolved for this project.",
-      "The Entero Knowledge Base is the canonical source of this content.",
+      "Read the relevant knowledge files before planning or changing the project.",
+      "These files contain the selected guidance grouped by responsibility.",
+      "",
+      "## Knowledge Files",
+      "",
+      ...getBundleIndexLinks(indexPath, bundles, bundleDirectory),
     ];
-
-    for (const section of sections) {
-      const sectionDocuments = documents.filter((document) => document.kind === section.kind);
-
-      if (sectionDocuments.length === 0) {
-        continue;
-      }
-
-      lines.push("", `## ${section.title}`, "");
-
-      for (const document of sectionDocuments) {
-        lines.push(formatDocument(document), "");
-      }
-    }
 
     return [
       {
-        relativePath: "knowledge.md",
-        content: `${lines.join("\n").trimEnd()}\n`,
+        relativePath: indexPath,
+        content: `${indexLines.join("\n").trimEnd()}\n`,
       },
+      ...bundles.map((bundle) => {
+        const bundleDocuments = bundle.documents.map((document) => narrowDocument(document));
+        const bundleLines = [
+          `# ${bundle.title}`,
+          "",
+          bundle.description,
+          "",
+          ...formatDocumentGroup(bundleDocuments),
+        ];
+
+        return {
+          relativePath: getBundleRelativePath(bundle, bundleDirectory),
+          content: `${bundleLines.join("\n").trimEnd()}\n`,
+        };
+      }),
     ];
   }
 }

@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -13,6 +13,17 @@ async function createTemporaryDirectory(): Promise<string> {
   const directory = await mkdtemp(resolve(tmpdir(), "entero-cli-integration-"));
   temporaryDirectories.push(directory);
   return directory;
+}
+
+async function readGeneratedBundleContent(directory: string): Promise<string> {
+  const bundleDirectory = resolve(directory, ".entero", "generated", "knowledge");
+  const files = await readdir(bundleDirectory);
+  const contents = await Promise.all(
+    files
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => readFile(resolve(bundleDirectory, file), "utf8")),
+  );
+  return contents.join("\n");
 }
 
 afterEach(async () => {
@@ -77,16 +88,48 @@ describe("Entero CLI integration", () => {
     await expect(runCli(["validate"], directory)).resolves.toBe(0);
     await expect(runCli(["generate"], directory)).resolves.toBe(0);
 
-    const generated = await readFile(
-      resolve(directory, ".entero", "generated", "knowledge.md"),
-      "utf8",
-    );
+    const generated = await readGeneratedBundleContent(directory);
 
     expect(generated).toContain("Microservice Boundaries and Contracts");
     expect(generated).toContain("Transactional Outbox");
     expect(generated).toContain("Distributed Monolith");
     expect(generated).not.toContain("Modular Monolith Module API Boundary");
     expect(error).not.toHaveBeenCalled();
+  });
+
+  it("writes a concise index and linked responsibility files", async () => {
+    const directory = await createTemporaryDirectory();
+
+    await expect(
+      runCli(
+        [
+          "init",
+          "--name",
+          "bundle-integration-project",
+          "--architecture",
+          "modular-monolith",
+          "--profile",
+          "typescript/node",
+        ],
+        directory,
+      ),
+    ).resolves.toBe(0);
+    await expect(runCli(["generate"], directory)).resolves.toBe(0);
+
+    const index = await readFile(
+      resolve(directory, ".entero", "generated", "knowledge.md"),
+      "utf8",
+    );
+    const bundleFiles = await readdir(resolve(directory, ".entero", "generated", "knowledge"));
+    const bundleContent = await readGeneratedBundleContent(directory);
+
+    expect(index).toContain("[Domain Modeling](knowledge/domain-modeling.md)");
+    expect(index).not.toContain("Ubiquitous Language");
+    expect(bundleFiles).toContain("domain-modeling.md");
+    expect(bundleFiles).toContain("testing.md");
+    expect(bundleFiles).toContain("architecture-boundaries.md");
+    expect(bundleContent).toContain("Ubiquitous Language");
+    expect(bundleContent).toContain("Greenfield Feature Testing Workflow");
   });
 
   it("returns a non-zero exit code when the Project Manifest is missing", async () => {

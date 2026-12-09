@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -55,6 +55,17 @@ describe("project discovery", () => {
 
     expect(discovery.detectedTechnologies).toEqual(["Node.js", "TypeScript"]);
     expect(discovery.recommendedProfile).toBeUndefined();
+  });
+
+  it("reports existing generated knowledge bundles as protected instruction files", async () => {
+    const directory = await createTemporaryDirectory();
+    const bundleDirectory = resolve(directory, ".entero", "generated", "knowledge");
+    await mkdir(bundleDirectory, { recursive: true });
+    await writeFile(resolve(bundleDirectory, "testing.md"), "# Testing");
+
+    const discovery = await discoverProject(directory, []);
+
+    expect(discovery.existingInstructions).toContain(".entero/generated/knowledge/testing.md");
   });
 
   it("reports malformed package metadata rather than silently skipping detection", async () => {

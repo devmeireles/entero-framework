@@ -57,10 +57,17 @@ describe("Provider Markdown Adapters", () => {
   ])("formats %s instructions", (_name, adapter, relativePath, title) => {
     const artifacts = adapter.generate(createResolution());
 
-    expect(artifacts).toHaveLength(1);
+    expect(artifacts).toHaveLength(2);
     expect(artifacts[0]?.relativePath).toBe(relativePath);
     expect(artifacts[0]?.content).toContain(`# ${title}`);
-    expect(artifacts[0]?.content).toContain("Use a shared domain language.");
+    expect(artifacts[1]?.relativePath).toBe(".entero/generated/knowledge/domain-modeling.md");
+    expect(artifacts[0]?.content).toContain(
+      relativePath.startsWith(".github/")
+        ? "../.entero/generated/knowledge/domain-modeling.md"
+        : ".entero/generated/knowledge/domain-modeling.md",
+    );
+    expect(artifacts[0]?.content).not.toContain("Use a shared domain language.");
+    expect(artifacts[1]?.content).toContain("Use a shared domain language.");
   });
 
   it("rejects missing required fields", () => {

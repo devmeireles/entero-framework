@@ -60,15 +60,17 @@ describe("AgentsMdAdapter", () => {
   it("generates AGENTS.md with project context and canonical instructions", () => {
     const artifacts = new AgentsMdAdapter().generate(createResolution());
 
-    expect(artifacts).toHaveLength(1);
+    expect(artifacts).toHaveLength(3);
     expect(artifacts[0]?.relativePath).toBe("AGENTS.md");
 
     const content = artifacts[0]?.content ?? "";
     expect(content).toContain("# AGENTS.md");
     expect(content).toContain("modular-monolith");
     expect(content).toContain("typescript/node");
-    expect(content).toContain("Use a shared domain language.");
-    expect(content).toContain("MUST - Domain Independence");
+    expect(content).toContain("[Domain Modeling](.entero/generated/knowledge/domain-modeling.md)");
+    expect(content).not.toContain("Use a shared domain language.");
+    expect(artifacts[1]?.content).toContain("Use a shared domain language.");
+    expect(artifacts[2]?.content).toContain("MUST - Domain Independence");
   });
 
   it("returns deterministic output", () => {

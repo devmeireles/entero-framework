@@ -118,8 +118,10 @@ Generate the default Markdown artifact:
 /path/to/entero-framework/bin/entero generate
 ```
 
-The default output is `.entero/generated/knowledge.md`. To write instructions
-for an agent provider instead:
+The default output is a concise index at `.entero/generated/knowledge.md` plus
+linked responsibility files under `.entero/generated/knowledge/`. Provider
+adapters create their standard instruction file and the same supporting
+knowledge bundles:
 
 ```bash
 /path/to/entero-framework/bin/entero generate --adapter agents-md
@@ -128,10 +130,17 @@ for an agent provider instead:
 /path/to/entero-framework/bin/entero generate --adapter claude
 ```
 
-Generation does not overwrite existing files. Review generated content before
-replacing it; use `--output <path>` to select a different output directory when
-needed. Provider adapters may write to provider-specific root files such as
-`AGENTS.md` or `.github/copilot-instructions.md`.
+The index links to whichever bundles apply to the selected architecture,
+lifecycle, and technology profile. Bundles group domain modeling, architecture
+boundaries, testing, workflows, technology guidance, and glossary terms rather
+than duplicating the full Knowledge Base in one large file.
+
+Generation does not overwrite any existing file in the output set. Review
+generated content before replacing it; use `--output <path>` to select a
+different output directory when needed. Provider adapters may write to
+provider-specific root files such as `AGENTS.md` or
+`.github/copilot-instructions.md`; their supporting bundles are written below
+`.entero/generated/knowledge/`.
 
 ## 6. Keep guidance current
 

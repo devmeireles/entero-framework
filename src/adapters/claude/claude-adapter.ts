@@ -7,6 +7,6 @@ export class ClaudeAdapter implements GeneratorAdapter {
   public readonly id = "claude";
 
   public generate(resolution: ResolutionResult): readonly GeneratedArtifact[] {
-    return [formatProviderMarkdown("Claude", "Claude Code Instructions", "CLAUDE.md", resolution)];
+    return formatProviderMarkdown("Claude", "Claude Code Instructions", "CLAUDE.md", resolution);
   }
 }

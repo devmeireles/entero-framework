@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 
@@ -13,6 +13,17 @@ async function createTemporaryDirectory(): Promise<string> {
   const directory = await mkdtemp(resolve(tmpdir(), "entero-cli-"));
   temporaryDirectories.push(directory);
   return directory;
+}
+
+async function readGeneratedBundleContent(directory: string): Promise<string> {
+  const bundleDirectory = resolve(directory, ".entero", "generated", "knowledge");
+  const files = await readdir(bundleDirectory);
+  const contents = await Promise.all(
+    files
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => readFile(resolve(bundleDirectory, file), "utf8")),
+  );
+  return contents.join("\n");
 }
 
 afterEach(async () => {
@@ -266,43 +277,26 @@ describe("Entero CLI command dispatch", () => {
 
     const generatedPath = resolve(directory, ".entero", "generated", "knowledge.md");
     await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Entero Architecture Knowledge",
+      "Entero Architecture Guidance",
     );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Clean Architecture Layer Boundaries",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Ports and Adapters");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Value Object");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Domain Event");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Domain Service");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain("Application Use Case");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Modular Monolith Module API Boundary",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain("In-Process Module API");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Modular Monolith Deployment Unit",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Modular Monolith Application Composition Root",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Greenfield Feature Testing Workflow",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Architecture Discovery and Blueprint Workflow",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Shape Technical and Data Boundaries",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain("## Glossary");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "**Bounded Context:** A boundary within which",
-    );
-    await expect(readFile(generatedPath, "utf8")).resolves.not.toContain("Technology Profiles");
-    await expect(readFile(generatedPath, "utf8")).resolves.toContain(
-      "Workflow completion criteria",
-    );
+    const bundleContent = await readGeneratedBundleContent(directory);
+    expect(bundleContent).toContain("Clean Architecture Layer Boundaries");
+    expect(bundleContent).toContain("Ports and Adapters");
+    expect(bundleContent).toContain("Value Object");
+    expect(bundleContent).toContain("Domain Event");
+    expect(bundleContent).toContain("Domain Service");
+    expect(bundleContent).toContain("Application Use Case");
+    expect(bundleContent).toContain("Modular Monolith Module API Boundary");
+    expect(bundleContent).toContain("In-Process Module API");
+    expect(bundleContent).toContain("Modular Monolith Deployment Unit");
+    expect(bundleContent).toContain("Modular Monolith Application Composition Root");
+    expect(bundleContent).toContain("Greenfield Feature Testing Workflow");
+    expect(bundleContent).toContain("Architecture Discovery and Blueprint Workflow");
+    expect(bundleContent).toContain("Shape Technical and Data Boundaries");
+    expect(bundleContent).toContain("## Glossary");
+    expect(bundleContent).toContain("**Bounded Context:** A boundary within which");
+    expect(bundleContent).not.toContain("Technology Profiles");
+    expect(bundleContent).toContain("Workflow completion criteria");
   });
 
   it("generates AGENTS.md at the project root", async () => {
@@ -315,14 +309,17 @@ describe("Entero CLI command dispatch", () => {
       "# AGENTS.md",
     );
     await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
-      "Greenfield Feature Testing Workflow",
+      "[Testing](.entero/generated/knowledge/testing.md)",
     );
-    await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
-      "Phase 1: Clarify Behavior and Risk",
-    );
-    await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
-      "TypeScript and Node.js",
-    );
+    await expect(
+      readFile(resolve(directory, ".entero", "generated", "knowledge", "testing.md"), "utf8"),
+    ).resolves.toContain("Greenfield Feature Testing Workflow");
+    await expect(
+      readFile(resolve(directory, ".entero", "generated", "knowledge", "testing.md"), "utf8"),
+    ).resolves.toContain("Phase 1: Clarify Behavior and Risk");
+    await expect(
+      readFile(resolve(directory, ".entero", "generated", "knowledge", "technology.md"), "utf8"),
+    ).resolves.toContain("TypeScript and Node.js");
   });
 
   it("generates the brownfield workflow for brownfield projects", async () => {
@@ -332,7 +329,7 @@ describe("Entero CLI command dispatch", () => {
     await expect(runCli(["generate"], directory)).resolves.toBe(0);
 
     await expect(
-      readFile(resolve(directory, ".entero", "generated", "knowledge.md"), "utf8"),
+      readFile(resolve(directory, ".entero", "generated", "knowledge", "testing.md"), "utf8"),
     ).resolves.toContain("Brownfield Change Testing Workflow");
   });
 
@@ -342,10 +339,15 @@ describe("Entero CLI command dispatch", () => {
 
     await expect(runCli(["generate"], directory)).resolves.toBe(0);
 
-    const content = await readFile(
+    const indexContent = await readFile(
       resolve(directory, ".entero", "generated", "knowledge.md"),
       "utf8",
     );
+    const content = await readFile(
+      resolve(directory, ".entero", "generated", "knowledge", "technology.md"),
+      "utf8",
+    );
+    expect(indexContent).toContain("[Technology Profile](knowledge/technology.md)");
     expect(content).toContain("## Technology Profiles");
     expect(content).toContain("TypeScript and Node.js");
     expect(content).toContain("Runtime: Node.js >=22.0.0");
@@ -363,12 +365,14 @@ describe("Entero CLI command dispatch", () => {
     await expect(runCli(["generate", "--adapter", adapter], directory)).resolves.toBe(0);
 
     const content = await readFile(resolve(directory, relativePath), "utf8");
+    const bundleContent = await readGeneratedBundleContent(directory);
     expect(content).toContain("Project Context");
-    expect(content).toContain("Greenfield Feature Testing Workflow");
-    expect(content).toContain("Phase 1: Clarify Behavior and Risk");
-    expect(content).toContain("TypeScript and Node.js");
-    expect(content).toContain("Runtime: Node.js >=22.0.0");
-    expect(content).toContain(
+    expect(content).toContain("Entero knowledge files");
+    expect(bundleContent).toContain("Greenfield Feature Testing Workflow");
+    expect(bundleContent).toContain("Phase 1: Clarify Behavior and Risk");
+    expect(bundleContent).toContain("TypeScript and Node.js");
+    expect(bundleContent).toContain("Runtime: Node.js >=22.0.0");
+    expect(bundleContent).toContain(
       "Translate requirements into observable outcomes and domain invariants.",
     );
   });

@@ -121,6 +121,14 @@ export async function discoverProject(
         withFileTypes: true,
       })
     : [];
+  const generatedKnowledgeDirectory = generatedEntries.find(
+    (entry) => entry.name === "knowledge" && entry.isDirectory(),
+  );
+  const generatedKnowledgeEntries = generatedKnowledgeDirectory
+    ? await readdir(resolve(workingDirectory, ".entero", "generated", "knowledge"), {
+        withFileTypes: true,
+      })
+    : [];
   const githubDirectory = isDirectory(projectEntries, ".github")
     ? await readdir(resolve(workingDirectory, ".github"), { withFileTypes: true })
     : [];
@@ -134,6 +142,9 @@ export async function discoverProject(
     ...(generatedEntries.some((entry) => entry.isFile() && entry.name === "knowledge.md")
       ? [".entero/generated/knowledge.md"]
       : []),
+    ...generatedKnowledgeEntries
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+      .map((entry) => `.entero/generated/knowledge/${entry.name}`),
     ...(githubDirectory.some((entry) => entry.isFile() && entry.name === "copilot-instructions.md")
       ? [".github/copilot-instructions.md"]
       : []),

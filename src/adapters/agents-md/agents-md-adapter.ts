@@ -11,6 +11,11 @@ import type { ResolutionResult } from "../../resolver/contracts/resolution-resul
 import type { GeneratedArtifact } from "../../generator/contracts/generated-artifact.js";
 import type { GeneratorAdapter } from "../../generator/contracts/generator-adapter.js";
 import {
+  getBundleIndexLinks,
+  getBundleRelativePath,
+  groupKnowledgeDocuments,
+} from "../core/knowledge-bundles.js";
+import {
   formatWorkflowInstructionDetails,
   formatWorkflowInstructionSummary,
   requireWorkflow,
@@ -159,12 +164,44 @@ function formatDetails(document: SupportedKnowledgeDocument): readonly string[] 
   }
 }
 
+const sections = [
+  { kind: "principle", title: "Principles" },
+  { kind: "rule", title: "Rules" },
+  { kind: "specification", title: "Specifications" },
+  { kind: "pattern", title: "Patterns" },
+  { kind: "anti-pattern", title: "Anti-patterns" },
+  { kind: "glossary", title: "Glossary" },
+  { kind: "technology-profile", title: "Technology Profiles" },
+  { kind: "workflow", title: "Workflows" },
+] as const;
+
+function formatBundle(documents: readonly SupportedKnowledgeDocument[]): string[] {
+  const lines: string[] = [];
+
+  for (const section of sections) {
+    const sectionDocuments = documents.filter((document) => document.kind === section.kind);
+    if (sectionDocuments.length === 0) {
+      continue;
+    }
+
+    lines.push(`## ${section.title}`, "");
+    for (const document of sectionDocuments) {
+      lines.push(formatDocument(document), ...formatDetails(document), "");
+    }
+  }
+
+  return lines;
+}
+
 export class AgentsMdAdapter implements GeneratorAdapter {
   public readonly id = "agents-md";
 
   public generate(resolution: ResolutionResult): readonly GeneratedArtifact[] {
     const documents = resolution.documents.map(({ document }) => narrowDocument(document));
-    const lines = [
+    const bundles = groupKnowledgeDocuments(documents);
+    const indexPath = "AGENTS.md";
+    const bundleDirectory = ".entero/generated/knowledge";
+    const indexLines = [
       "# AGENTS.md",
       "",
       "## Project Context",
@@ -179,38 +216,33 @@ export class AgentsMdAdapter implements GeneratorAdapter {
       ...(resolution.context.projectDescription
         ? [`- Project description: ${JSON.stringify(resolution.context.projectDescription)}`]
         : []),
+      "",
+      "## Entero knowledge files",
+      "",
+      "Read the knowledge files relevant to the task before planning or changing the project.",
+      ...getBundleIndexLinks(indexPath, bundles, bundleDirectory),
     ];
-
-    const sections = [
-      { kind: "principle", title: "Principles" },
-      { kind: "rule", title: "Rules" },
-      { kind: "specification", title: "Specifications" },
-      { kind: "pattern", title: "Patterns" },
-      { kind: "anti-pattern", title: "Anti-patterns" },
-      { kind: "glossary", title: "Glossary" },
-      { kind: "technology-profile", title: "Technology Profiles" },
-      { kind: "workflow", title: "Workflows" },
-    ] as const;
-
-    for (const section of sections) {
-      const sectionDocuments = documents.filter((document) => document.kind === section.kind);
-
-      if (sectionDocuments.length === 0) {
-        continue;
-      }
-
-      lines.push("", `## ${section.title}`, "");
-
-      for (const document of sectionDocuments) {
-        lines.push(formatDocument(document), ...formatDetails(document));
-      }
-    }
 
     return [
       {
-        relativePath: "AGENTS.md",
-        content: `${lines.join("\n").trimEnd()}\n`,
+        relativePath: indexPath,
+        content: `${indexLines.join("\n").trimEnd()}\n`,
       },
+      ...bundles.map((bundle) => {
+        const bundleDocuments = bundle.documents.map((document) => narrowDocument(document));
+        const bundleLines = [
+          `# ${bundle.title}`,
+          "",
+          bundle.description,
+          "",
+          ...formatBundle(bundleDocuments),
+        ];
+
+        return {
+          relativePath: getBundleRelativePath(bundle, bundleDirectory),
+          content: `${bundleLines.join("\n").trimEnd()}\n`,
+        };
+      }),
     ];
   }
 }

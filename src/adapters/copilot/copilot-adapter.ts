@@ -7,13 +7,11 @@ export class CopilotAdapter implements GeneratorAdapter {
   public readonly id = "copilot";
 
   public generate(resolution: ResolutionResult): readonly GeneratedArtifact[] {
-    return [
-      formatProviderMarkdown(
-        "Copilot",
-        "GitHub Copilot Instructions",
-        ".github/copilot-instructions.md",
-        resolution,
-      ),
-    ];
+    return formatProviderMarkdown(
+      "Copilot",
+      "GitHub Copilot Instructions",
+      ".github/copilot-instructions.md",
+      resolution,
+    );
   }
 }

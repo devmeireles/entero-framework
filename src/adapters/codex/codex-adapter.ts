@@ -7,6 +7,6 @@ export class CodexAdapter implements GeneratorAdapter {
   public readonly id = "codex";
 
   public generate(resolution: ResolutionResult): readonly GeneratedArtifact[] {
-    return [formatProviderMarkdown("Codex", "Codex Instructions", "AGENTS.md", resolution)];
+    return formatProviderMarkdown("Codex", "Codex Instructions", "AGENTS.md", resolution);
   }
 }

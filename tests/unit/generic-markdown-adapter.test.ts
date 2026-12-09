@@ -69,8 +69,10 @@ describe("GenericMarkdownAdapter", () => {
   it("generates a Markdown artifact", () => {
     const artifacts = adapter.generate(createResolution([principle, rule]));
 
-    expect(artifacts).toHaveLength(1);
+    expect(artifacts).toHaveLength(2);
     expect(artifacts[0]?.relativePath).toBe("knowledge.md");
+    expect(artifacts[0]?.content).toContain("[Domain Modeling](knowledge/domain-modeling.md)");
+    expect(artifacts[1]?.relativePath).toBe("knowledge/domain-modeling.md");
   });
 
   it("includes the project context", () => {
@@ -84,7 +86,7 @@ describe("GenericMarkdownAdapter", () => {
 
   it("preserves document-specific fields", () => {
     const artifacts = adapter.generate(createResolution([principle, rule]));
-    const content = artifacts[0]?.content ?? "";
+    const content = artifacts[1]?.content ?? "";
 
     expect(content).toContain("Use a shared language throughout the domain model.");
     expect(content).toContain("Classification:** `MUST`");
@@ -93,7 +95,7 @@ describe("GenericMarkdownAdapter", () => {
 
   it("groups documents by kind", () => {
     const artifacts = adapter.generate(createResolution([rule, principle]));
-    const content = artifacts[0]?.content ?? "";
+    const content = artifacts[1]?.content ?? "";
 
     expect(content.indexOf("## Principles")).toBeLessThan(content.indexOf("## Rules"));
   });
@@ -106,7 +108,7 @@ describe("GenericMarkdownAdapter", () => {
     };
 
     const artifacts = adapter.generate(createResolution([principle, rule, secondPrinciple]));
-    const content = artifacts[0]?.content ?? "";
+    const content = artifacts[1]?.content ?? "";
 
     expect(content.indexOf("Ubiquitous Language")).toBeLessThan(
       content.indexOf("Second Principle"),
@@ -177,7 +179,7 @@ describe("GenericMarkdownAdapter", () => {
     };
 
     const content =
-      adapter.generate(createResolution([specification, pattern, antiPattern]))[0]?.content ?? "";
+      adapter.generate(createResolution([specification, pattern, antiPattern]))[1]?.content ?? "";
 
     expect(content).toContain("## Specifications");
     expect(content).toContain("## Patterns");
@@ -190,7 +192,7 @@ describe("GenericMarkdownAdapter", () => {
   it("generates project context for an empty resolution", () => {
     const content = adapter.generate(createResolution([]))[0]?.content ?? "";
 
-    expect(content).toContain("# Entero Architecture Knowledge");
+    expect(content).toContain("# Entero Architecture Guidance");
     expect(content).toContain("## Project Context");
   });
 });

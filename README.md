@@ -64,7 +64,13 @@ Run from the consumer project root using the CLI from your Entero checkout:
 See the [Getting Started guide](./docs/usage/getting-started.md) for setup,
 initialization, validation, and safe regeneration details.
 
-Adapter output paths:
+Adapters write a short index that links to responsibility-based knowledge
+files. Generic output uses `.entero/generated/knowledge.md` and
+`.entero/generated/knowledge/*.md`; provider adapters write their standard
+instruction file plus supporting files under `.entero/generated/knowledge/`.
+Generation stops rather than overwriting any file in the output set.
+
+Primary adapter output paths:
 
 | Adapter     | Default output                    |
 | ----------- | --------------------------------- |

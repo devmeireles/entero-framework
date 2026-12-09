@@ -1,12 +1,19 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
-import { PassThrough } from "node:stream";
 
+import { confirm, input, select } from "@inquirer/prompts";
 import { parse } from "yaml";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { runInteractiveWizard } from "../../src/cli/interactive-wizard.js";
+import { initializeProject } from "../../src/cli/cli.js";
+
+vi.mock("@inquirer/prompts", () => ({
+  confirm: vi.fn(),
+  input: vi.fn(),
+  select: vi.fn(),
+}));
 
 const temporaryDirectories: string[] = [];
 
@@ -15,6 +22,10 @@ async function createTemporaryDirectory(): Promise<string> {
   temporaryDirectories.push(directory);
   return directory;
 }
+
+beforeEach(() => {
+  vi.clearAllMocks();
+});
 
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -28,28 +39,6 @@ afterEach(async () => {
   );
 });
 
-function answerPrompts(input: PassThrough, output: PassThrough, answers: readonly string[]): void {
-  let answerIndex = 0;
-  output.on("data", (chunk: Buffer) => {
-    const text = chunk.toString();
-    if (
-      !text.includes("Project name [") &&
-      !text.includes("In one sentence") &&
-      !text.includes("Choose 1-")
-    ) {
-      return;
-    }
-
-    const answer = answers[answerIndex];
-    if (answer === undefined) {
-      throw new Error("The wizard asked for more input than expected.");
-    }
-
-    answerIndex += 1;
-    input.write(`${answer}\n`);
-  });
-}
-
 describe("interactive setup wizard", () => {
   it("uses detected choices to initialize and generate agent guidance", async () => {
     const directory = await createTemporaryDirectory();
@@ -60,27 +49,18 @@ describe("interactive setup wizard", () => {
     await writeFile(resolve(directory, "tsconfig.json"), "{}");
     await writeFile(resolve(directory, "Dockerfile"), "FROM node");
 
-    const input = new PassThrough();
-    const output = new PassThrough();
-    Object.assign(input, { isTTY: true, setRawMode: () => input });
-    Object.assign(output, { isTTY: true });
-    let transcript = "";
-    answerPrompts(input, output, [
-      "billing-service",
-      "Tracks subscriptions and invoices",
-      "",
-      "",
-      "",
-      "",
-      "",
-    ]);
-    output.on("data", (chunk: Buffer) => {
-      const text = chunk.toString();
-      transcript += text;
-    });
+    vi.mocked(input)
+      .mockResolvedValueOnce("billing-service")
+      .mockResolvedValueOnce("Tracks subscriptions and invoices");
+    vi.mocked(select)
+      .mockResolvedValueOnce("modular-monolith")
+      .mockResolvedValueOnce("typescript/node")
+      .mockResolvedValueOnce("brownfield")
+      .mockResolvedValueOnce("agents-md");
+    vi.mocked(confirm).mockResolvedValueOnce(true);
     vi.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await expect(runInteractiveWizard(directory, input, output)).resolves.toBe(0);
+    await expect(runInteractiveWizard(directory)).resolves.toBe(0);
 
     const manifest = parse(await readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8"));
     expect(manifest).toMatchObject({
@@ -93,26 +73,61 @@ describe("interactive setup wizard", () => {
       projectLifecycle: "brownfield",
     });
     await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
-      "TypeScript and Node.js",
-    );
-    await expect(readFile(resolve(directory, "AGENTS.md"), "utf8")).resolves.toContain(
       'Project description: "Tracks subscriptions and invoices"',
     );
-    expect(transcript).toContain("Infrastructure detections are informational");
-    expect(transcript).toContain("Inspection stays local");
+    expect(select).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        message: "Choose a technology profile",
+        default: "typescript/node",
+      }),
+    );
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Create this configuration?", default: true }),
+    );
   });
 
   it("does not change files when the user declines confirmation", async () => {
     const directory = await createTemporaryDirectory();
-    const input = new PassThrough();
-    const output = new PassThrough();
-    Object.assign(input, { isTTY: true, setRawMode: () => input });
-    Object.assign(output, { isTTY: true });
-    answerPrompts(input, output, ["project-name", "", "", "", "", "", "2"]);
+    vi.mocked(input).mockResolvedValueOnce("project-name").mockResolvedValueOnce("");
+    vi.mocked(select)
+      .mockResolvedValueOnce("modular-monolith")
+      .mockResolvedValueOnce("none")
+      .mockResolvedValueOnce("greenfield")
+      .mockResolvedValueOnce("agents-md");
+    vi.mocked(confirm).mockResolvedValueOnce(false);
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
 
-    await expect(runInteractiveWizard(directory, input, output)).resolves.toBe(0);
+    await expect(runInteractiveWizard(directory)).resolves.toBe(0);
     await expect(readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8")).rejects.toThrow(
       "ENOENT",
+    );
+  });
+
+  it("only offers skipping generation when shared knowledge bundles already exist", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject([], directory);
+    const bundleDirectory = resolve(directory, ".entero", "generated", "knowledge");
+    await mkdir(bundleDirectory, { recursive: true });
+    await writeFile(resolve(bundleDirectory, "testing.md"), "# Existing testing guidance");
+
+    vi.mocked(select).mockResolvedValueOnce("generate").mockResolvedValueOnce("skip");
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await expect(runInteractiveWizard(directory)).resolves.toBe(0);
+
+    expect(select).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        message: "Which agent instructions should Entero create?",
+        choices: [
+          {
+            value: "skip",
+            name: "Skip generation",
+            description: "Initialize Entero without writing agent instructions",
+          },
+        ],
+      }),
     );
   });
 });
