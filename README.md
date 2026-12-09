@@ -11,7 +11,15 @@ Install dependencies:
 pnpm install
 ```
 
-Run the CLI:
+Run the interactive setup wizard from a consumer project root:
+
+```bash
+/path/to/entero-framework/bin/entero
+```
+
+The wizard recommends supported options from local project metadata and asks
+before writing. It does not upload project files or call an AI service. For
+non-interactive use and CLI options:
 
 ```bash
 pnpm entero --help

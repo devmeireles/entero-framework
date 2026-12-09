@@ -10,7 +10,27 @@ import { KnowledgeGenerator } from "../generator/knowledge-generator.js";
 import { ValidationEngine } from "../validator/validation-engine.js";
 import { resolveProject } from "./project-context.js";
 
-export type GenerateAdapter = "generic" | "agents-md" | "codex" | "copilot" | "claude";
+export const GENERATE_ADAPTER_OPTIONS = [
+  {
+    adapter: "agents-md",
+    label: "AGENTS.md (works with many coding agents)",
+    outputPath: "AGENTS.md",
+  },
+  { adapter: "copilot", label: "GitHub Copilot", outputPath: ".github/copilot-instructions.md" },
+  { adapter: "claude", label: "Claude Code", outputPath: "CLAUDE.md" },
+  { adapter: "codex", label: "Codex", outputPath: "AGENTS.md" },
+  {
+    adapter: "generic",
+    label: "Generic Markdown knowledge file",
+    outputPath: ".entero/generated/knowledge.md",
+  },
+] as const;
+
+export type GenerateAdapter = (typeof GENERATE_ADAPTER_OPTIONS)[number]["adapter"];
+
+export const GENERATE_ADAPTERS: readonly GenerateAdapter[] = GENERATE_ADAPTER_OPTIONS.map(
+  ({ adapter }) => adapter,
+);
 
 export interface GenerateOptions {
   readonly adapter: GenerateAdapter;

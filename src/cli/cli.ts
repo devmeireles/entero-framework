@@ -7,23 +7,16 @@ import {
 } from "./project-initializer.js";
 import {
   generateProjectWithOptions,
-  type GenerateAdapter,
+  GENERATE_ADAPTERS,
   type GenerateCommandOptions,
   type GenerateOptions,
 } from "./project-generator.js";
+import { runInteractiveWizard } from "./interactive-wizard.js";
 import { validateProject } from "./project-validator.js";
 
 export { initializeProject } from "./project-initializer.js";
 export { generateProject } from "./project-generator.js";
 export { validateProject } from "./project-validator.js";
-
-const GENERATE_ADAPTERS: readonly GenerateAdapter[] = [
-  "generic",
-  "agents-md",
-  "codex",
-  "copilot",
-  "claude",
-];
 
 class CommandValidationFailure extends Error {}
 
@@ -59,6 +52,7 @@ function createProgram(workingDirectory: string): Command {
       .command("init")
       .description("Initialize Entero in the current project")
       .option("--name <name>", "Project name")
+      .option("--description <text>", "Brief description of the project")
       .option(
         "--architecture <name>",
         "Supported architecture: modular-monolith or microservices",
@@ -118,12 +112,16 @@ export async function runCli(
 ): Promise<number> {
   const program = createProgram(workingDirectory);
 
-  if (args.length === 0) {
-    program.outputHelp();
-    return 0;
-  }
-
   try {
+    if (args.length === 0) {
+      if (process.stdin.isTTY && process.stdout.isTTY) {
+        return await runInteractiveWizard(workingDirectory);
+      }
+
+      program.outputHelp();
+      return 0;
+    }
+
     await program.parseAsync([...args], { from: "user" });
     return 0;
   } catch (error: unknown) {

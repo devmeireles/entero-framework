@@ -3,9 +3,10 @@
 ## Before writing an ADR
 
 Use the [Getting Started guide](../../docs/usage/getting-started.md) if Entero
-has not been initialized in the consumer project. Run `entero init` from that
-project's root; it creates `.entero/decisions/`. ADRs are project-specific:
-Entero does not copy a template automatically.
+has not been initialized in the consumer project. From that project's root, run
+`entero` and follow the setup wizard; it creates `.entero/decisions/`. In a
+non-interactive terminal, use `entero init` with explicit options instead.
+ADRs are project-specific: Entero does not copy a template automatically.
 
 ## Create and use a decision record
 

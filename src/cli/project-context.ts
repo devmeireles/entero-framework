@@ -21,11 +21,20 @@ export async function resolveProject(workingDirectory: string): Promise<Resolved
   const registry = await loadKnowledgeRegistry();
   assertSupportedTechnologyProfiles(manifest.profiles, registry);
   const resolver = new KnowledgeResolver(registry);
-  const resolution = resolver.resolve({
+  const resolvedKnowledge = resolver.resolve({
     architecture: manifest.architecture,
     profiles: manifest.profiles,
     projectLifecycle: manifest.projectLifecycle,
   });
+  const resolution = manifest.project.description
+    ? {
+        ...resolvedKnowledge,
+        context: {
+          ...resolvedKnowledge.context,
+          projectDescription: manifest.project.description,
+        },
+      }
+    : resolvedKnowledge;
 
   return { manifest, resolution };
 }

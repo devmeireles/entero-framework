@@ -26,13 +26,36 @@ or globally installed Entero package.
 
 ## 2. Initialize the consumer project
 
-From the consumer project root, choose a supported architecture and, when
-applicable, a registered technology profile:
+For a guided setup, run the CLI with no command from the consumer project root:
+
+```bash
+/path/to/entero-framework/bin/entero
+```
+
+The wizard inspects top-level filenames and `package.json` metadata locally. It
+can recommend a technology profile only when it detects matching evidence and
+that profile exists in Entero's catalog. It shows detected infrastructure as
+informational because Entero does not yet provide infrastructure profiles.
+Architecture is a deliberate user choice; Entero does not guess it from files.
+The wizard asks for the project name and an optional one-sentence description,
+then lets you choose the architecture, profile, lifecycle, and agent output.
+The description is stored in the manifest and included in generated agent
+instructions. The wizard confirms before writing and does not send source files
+or project metadata to an AI service.
+
+If the wizard detects an existing `.entero/manifest.yaml`, it offers to validate
+the current configuration or generate agent guidance without replacing the
+manifest. Existing instruction files are not overwritten. In a non-interactive
+terminal, running `entero` with no arguments displays help instead.
+
+For scripts and users who prefer explicit options, initialize non-interactively
+from the consumer project root:
 
 ```bash
 cd /path/to/my-application
 /path/to/entero-framework/bin/entero init \
   --name my-application \
+  --description "Manages customer subscriptions and invoices" \
   --architecture modular-monolith \
   --profile typescript/node \
   --lifecycle greenfield

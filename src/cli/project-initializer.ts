@@ -9,6 +9,7 @@ import { assertSupportedTechnologyProfiles } from "./technology-profile-support.
 
 export interface InitOptions {
   readonly name: string;
+  readonly description?: string;
   readonly architecture: string;
   readonly profiles: readonly string[];
   readonly lifecycle: ProjectLifecycle;
@@ -16,6 +17,7 @@ export interface InitOptions {
 
 export interface InitCommandOptions {
   readonly name?: string;
+  readonly description?: string;
   readonly architecture?: string;
   readonly profile?: readonly string[];
   readonly lifecycle?: string;
@@ -26,6 +28,7 @@ function normalizeInitOptions(options: InitOptions): InitOptions {
     throw new Error("Project name cannot be empty.");
   }
 
+  const description = options.description?.trim();
   if (!/^[a-z][a-z0-9-]*$/.test(options.architecture)) {
     throw new Error(
       `Invalid architecture "${options.architecture}". Use lowercase letters, numbers, and hyphens.`,
@@ -42,7 +45,13 @@ function normalizeInitOptions(options: InitOptions): InitOptions {
     throw new Error("Duplicate profiles are not allowed.");
   }
 
-  return options;
+  return {
+    name: options.name,
+    architecture: options.architecture,
+    profiles: options.profiles,
+    lifecycle: options.lifecycle,
+    ...(description ? { description } : {}),
+  };
 }
 
 function defaultInitOptions(workingDirectory: string): InitOptions {
@@ -67,6 +76,7 @@ export function resolveInitCommandOptions(
 
   return normalizeInitOptions({
     name: options.name ?? defaults.name,
+    ...(options.description === undefined ? {} : { description: options.description }),
     architecture: options.architecture ?? defaults.architecture,
     profiles: options.profile ?? defaults.profiles,
     lifecycle,
@@ -86,6 +96,7 @@ function readOption(args: readonly string[], index: number, option: string): str
 export function parseInitOptions(args: readonly string[], workingDirectory: string): InitOptions {
   const options = defaultInitOptions(workingDirectory);
   let name = options.name;
+  let description = "";
   let architecture = options.architecture;
   let lifecycle = options.lifecycle;
   const profiles: string[] = [];
@@ -95,6 +106,12 @@ export function parseInitOptions(args: readonly string[], workingDirectory: stri
 
     if (argument === "--name") {
       name = readOption(args, index, argument);
+      index += 1;
+      continue;
+    }
+
+    if (argument === "--description") {
+      description = readOption(args, index, argument);
       index += 1;
       continue;
     }
@@ -126,7 +143,13 @@ export function parseInitOptions(args: readonly string[], workingDirectory: stri
     throw new Error(`Unknown init option: ${argument}`);
   }
 
-  return normalizeInitOptions({ name, architecture, profiles, lifecycle });
+  return normalizeInitOptions({
+    name,
+    architecture,
+    profiles,
+    lifecycle,
+    ...(description.length > 0 ? { description } : {}),
+  });
 }
 
 export async function initializeProjectWithOptions(
@@ -151,6 +174,7 @@ export async function initializeProjectWithOptions(
     manifestVersion: 1,
     project: {
       name: options.name,
+      ...(options.description ? { description: options.description } : {}),
     },
     architecture: options.architecture,
     profiles: options.profiles,

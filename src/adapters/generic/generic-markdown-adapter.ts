@@ -279,6 +279,9 @@ export class GenericMarkdownAdapter implements GeneratorAdapter {
           : "None"
       }`,
       `- Lifecycle: \`${resolution.context.projectLifecycle}\``,
+      ...(resolution.context.projectDescription
+        ? [`- Project description: ${JSON.stringify(resolution.context.projectDescription)}`]
+        : []),
       "",
       "This document contains the architecture knowledge resolved for this project.",
       "The Entero Knowledge Base is the canonical source of this content.",

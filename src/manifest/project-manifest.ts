@@ -5,6 +5,7 @@ export interface ProjectManifest {
 
   readonly project: {
     readonly name: string;
+    readonly description?: string;
   };
 
   readonly architecture: string;

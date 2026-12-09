@@ -56,6 +56,8 @@ describe("Entero CLI initialization", () => {
       [
         "--name",
         "billing-service",
+        "--description",
+        "Manages customer subscriptions and invoices",
         "--architecture",
         "modular-monolith",
         "--profile",
@@ -71,6 +73,7 @@ describe("Entero CLI initialization", () => {
     expect(parse(manifestContent)).toMatchObject({
       project: {
         name: "billing-service",
+        description: "Manages customer subscriptions and invoices",
       },
       profiles: ["typescript/node"],
       projectLifecycle: "brownfield",
@@ -238,6 +241,13 @@ describe("Entero CLI command dispatch", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
 
     await expect(runCli(["--help"])).resolves.toBe(0);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("Usage: entero"));
+  });
+
+  it("shows help for a no-argument invocation without an interactive terminal", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+
+    await expect(runCli([])).resolves.toBe(0);
     expect(log).toHaveBeenCalledWith(expect.stringContaining("Usage: entero"));
   });
 

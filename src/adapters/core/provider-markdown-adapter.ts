@@ -180,6 +180,9 @@ export function formatProviderMarkdown(
         : "None"
     }`,
     `- Lifecycle: \`${resolution.context.projectLifecycle}\``,
+    ...(resolution.context.projectDescription
+      ? [`- Project description: ${JSON.stringify(resolution.context.projectDescription)}`]
+      : []),
   ];
   const sections = [
     { kind: "principle", title: "Principles" },

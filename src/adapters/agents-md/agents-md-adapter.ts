@@ -176,6 +176,9 @@ export class AgentsMdAdapter implements GeneratorAdapter {
           : "None"
       }`,
       `- Lifecycle: \`${resolution.context.projectLifecycle}\``,
+      ...(resolution.context.projectDescription
+        ? [`- Project description: ${JSON.stringify(resolution.context.projectDescription)}`]
+        : []),
     ];
 
     const sections = [
