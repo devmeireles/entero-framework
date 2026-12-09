@@ -132,6 +132,42 @@ describe("Entero CLI integration", () => {
     expect(bundleContent).toContain("Greenfield Feature Testing Workflow");
   });
 
+  it("resolves and generates guidance for combined technology profiles", async () => {
+    const directory = await createTemporaryDirectory();
+    const profiles = [
+      "typescript/node",
+      "typescript/next",
+      "typescript/express",
+      "typescript/trpc",
+      "database/postgresql",
+      "typescript/prisma",
+      "typescript/drizzle",
+    ];
+
+    await expect(
+      runCli(
+        [
+          "init",
+          "--architecture",
+          "modular-monolith",
+          ...profiles.flatMap((profile) => ["--profile", profile]),
+        ],
+        directory,
+      ),
+    ).resolves.toBe(0);
+    await expect(runCli(["validate"], directory)).resolves.toBe(0);
+    await expect(runCli(["generate"], directory)).resolves.toBe(0);
+
+    const generated = await readGeneratedBundleContent(directory);
+
+    expect(generated).toContain("Next.js");
+    expect(generated).toContain("Express");
+    expect(generated).toContain("tRPC");
+    expect(generated).toContain("PostgreSQL");
+    expect(generated).toContain("Prisma");
+    expect(generated).toContain("Drizzle ORM");
+  });
+
   it("returns a non-zero exit code when the Project Manifest is missing", async () => {
     const directory = await createTemporaryDirectory();
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);

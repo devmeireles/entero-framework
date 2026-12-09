@@ -7,11 +7,28 @@ export interface ProjectDiscovery {
   readonly projectName: string;
   readonly detectedTechnologies: readonly string[];
   readonly detectedInfrastructure: readonly string[];
-  readonly recommendedProfile: string | undefined;
+  readonly recommendedProfiles: readonly string[];
   readonly existingCodebase: boolean;
   readonly enteroInitialized: boolean;
   readonly existingInstructions: readonly string[];
 }
+
+const PROFILE_DEPENDENCIES = [
+  { id: "typescript/next", label: "Next.js", packages: ["next"] },
+  { id: "typescript/express", label: "Express", packages: ["express"] },
+  { id: "typescript/trpc", label: "tRPC", packages: ["@trpc/server"] },
+  {
+    id: "database/postgresql",
+    label: "PostgreSQL",
+    packages: ["pg", "postgres", "@prisma/adapter-pg"],
+  },
+  {
+    id: "typescript/prisma",
+    label: "Prisma",
+    packages: ["@prisma/client", "prisma"],
+  },
+  { id: "typescript/drizzle", label: "Drizzle ORM", packages: ["drizzle-orm"] },
+] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -48,6 +65,7 @@ export async function discoverProject(
   const detectedInfrastructure: string[] = [];
   const hasPackageJson = projectFiles.has("package.json");
   let hasTypeScript = projectFiles.has("tsconfig.json");
+  const packageNames = new Set<string>();
 
   if (hasPackageJson) {
     let packageData: unknown;
@@ -63,6 +81,20 @@ export async function discoverProject(
     }
 
     hasTypeScript ||= declaresTypeScript(packageData);
+    for (const section of [
+      "dependencies",
+      "devDependencies",
+      "peerDependencies",
+      "optionalDependencies",
+    ]) {
+      const dependencies = packageData[section];
+      if (isRecord(dependencies)) {
+        for (const packageName of Object.keys(dependencies)) {
+          packageNames.add(packageName);
+        }
+      }
+    }
+
     detectedTechnologies.push("Node.js");
   }
 
@@ -109,6 +141,22 @@ export async function discoverProject(
     detectedInfrastructure.push("Helm");
   }
 
+  const supportedProfileIds = new Set(supportedProfiles.map(({ id }) => id));
+  const recommendedProfiles: string[] = [];
+  if (hasPackageJson && hasTypeScript && supportedProfileIds.has("typescript/node")) {
+    recommendedProfiles.push("typescript/node");
+  }
+  for (const { id, label, packages } of PROFILE_DEPENDENCIES) {
+    if (
+      supportedProfileIds.has(id) &&
+      packages.some((packageName) => packageNames.has(packageName)) &&
+      (!id.startsWith("typescript/") || hasTypeScript)
+    ) {
+      recommendedProfiles.push(id);
+      detectedTechnologies.push(label);
+    }
+  }
+
   const hasEnteroDirectory = isDirectory(projectEntries, ".entero");
   const enteroEntries = hasEnteroDirectory
     ? await readdir(resolve(workingDirectory, ".entero"), { withFileTypes: true })
@@ -132,10 +180,6 @@ export async function discoverProject(
   const githubDirectory = isDirectory(projectEntries, ".github")
     ? await readdir(resolve(workingDirectory, ".github"), { withFileTypes: true })
     : [];
-  const recommendedProfile =
-    hasPackageJson && hasTypeScript
-      ? supportedProfiles.find(({ id }) => id === "typescript/node")?.id
-      : undefined;
   const existingInstructions = [
     ...(projectFiles.has("AGENTS.md") ? ["AGENTS.md"] : []),
     ...(projectFiles.has("CLAUDE.md") ? ["CLAUDE.md"] : []),
@@ -154,7 +198,7 @@ export async function discoverProject(
     projectName: basename(resolve(workingDirectory)) || "application",
     detectedTechnologies,
     detectedInfrastructure,
-    recommendedProfile,
+    recommendedProfiles,
     existingCodebase:
       detectedTechnologies.length > 0 ||
       ["src", "app", "server", "services", "tests"].some((name) => projectDirectories.has(name)),

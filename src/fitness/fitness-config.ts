@@ -11,16 +11,65 @@ export interface ModuleDefinition {
   readonly absolutePublicApi: string;
 }
 
+export type FitnessFunctionId =
+  "module-boundaries" | "data-ownership" | "service-contract-compatibility" | "runtime-indicators";
+
+interface FitnessFunctionMetadata {
+  readonly id: FitnessFunctionId;
+  readonly constraint: string;
+  readonly scope: string;
+  readonly passCriteria: string;
+  readonly owner: string;
+  readonly cadence: string;
+  readonly evidence: string;
+}
+
+export type FitnessFunctionDefinition =
+  | (FitnessFunctionMetadata & {
+      readonly mode: "automated";
+      readonly implementation: "module-boundaries";
+    })
+  | (FitnessFunctionMetadata & {
+      readonly mode: "manual";
+      readonly manualReason: string;
+    });
+
 export interface FitnessConfiguration {
   readonly version: 1;
   readonly modules: readonly ModuleDefinition[];
+  readonly fitnessFunctions: readonly FitnessFunctionDefinition[];
 }
 
 export const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts"]);
 export const FITNESS_CONFIG_PATH = ".entero/fitness-functions.yaml";
 
+const FITNESS_FUNCTION_MODES: Readonly<Record<FitnessFunctionId, "automated" | "manual">> = {
+  "module-boundaries": "automated",
+  "data-ownership": "manual",
+  "service-contract-compatibility": "manual",
+  "runtime-indicators": "manual",
+};
+const REQUIRED_FITNESS_FUNCTIONS = [
+  "module-boundaries",
+  "data-ownership",
+  "service-contract-compatibility",
+  "runtime-indicators",
+] as const satisfies readonly FitnessFunctionId[];
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isFitnessFunctionId(value: unknown): value is FitnessFunctionId {
+  return typeof value === "string" && Object.hasOwn(FITNESS_FUNCTION_MODES, value);
+}
+
+function isFitnessFunctionMode(value: unknown): value is "automated" | "manual" {
+  return value === "automated" || value === "manual";
 }
 
 function isSafeRelativePath(value: string): boolean {
@@ -60,7 +109,7 @@ export async function loadFitnessConfiguration(
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(
-      `Could not read ${FITNESS_CONFIG_PATH}: ${detail}. Define modules and their publicApi paths before running "entero check".`,
+      `Could not read ${FITNESS_CONFIG_PATH}: ${detail}. Define modules, their publicApi paths, and required fitness-function declarations before running "entero check".`,
       { cause: error },
     );
   }
@@ -75,13 +124,107 @@ export async function loadFitnessConfiguration(
 
   if (
     !isRecord(candidate) ||
-    getRecordKeys(candidate).some((key) => key !== "version" && key !== "modules") ||
+    getRecordKeys(candidate).some(
+      (key) => key !== "version" && key !== "modules" && key !== "fitnessFunctions",
+    ) ||
     candidate.version !== 1 ||
     !Array.isArray(candidate.modules) ||
-    candidate.modules.length < 2
+    candidate.modules.length < 2 ||
+    !Array.isArray(candidate.fitnessFunctions)
   ) {
     throw new Error(
-      `${FITNESS_CONFIG_PATH} must contain only "version: 1" and a "modules" list with at least two modules.`,
+      `${FITNESS_CONFIG_PATH} requires "version: 1", at least two modules, and a fitnessFunctions list.`,
+    );
+  }
+
+  const fitnessFunctionIds = new Set<FitnessFunctionId>();
+  const fitnessFunctions: FitnessFunctionDefinition[] = [];
+  for (const [index, item] of candidate.fitnessFunctions.entries()) {
+    if (
+      !isRecord(item) ||
+      !isFitnessFunctionId(item.id) ||
+      !isFitnessFunctionMode(item.mode) ||
+      !isNonEmptyString(item.constraint) ||
+      !isNonEmptyString(item.scope) ||
+      !isNonEmptyString(item.passCriteria) ||
+      !isNonEmptyString(item.owner) ||
+      !isNonEmptyString(item.cadence) ||
+      !isNonEmptyString(item.evidence)
+    ) {
+      throw new Error(
+        `${FITNESS_CONFIG_PATH} fitnessFunctions[${index}] requires an id, mode, constraint, scope, passCriteria, owner, cadence, and evidence.`,
+      );
+    }
+
+    const id = item.id;
+    const expectedMode = FITNESS_FUNCTION_MODES[id];
+    const commonKeys = [
+      "id",
+      "mode",
+      "constraint",
+      "scope",
+      "passCriteria",
+      "owner",
+      "cadence",
+      "evidence",
+    ];
+    if (fitnessFunctionIds.has(id) || item.mode !== expectedMode) {
+      throw new Error(
+        `${FITNESS_CONFIG_PATH} fitnessFunctions[${index}] has a duplicate id or unsupported mode.`,
+      );
+    }
+
+    fitnessFunctionIds.add(id);
+    const commonDefinition = {
+      id,
+      constraint: item.constraint,
+      scope: item.scope,
+      passCriteria: item.passCriteria,
+      owner: item.owner,
+      cadence: item.cadence,
+      evidence: item.evidence,
+    };
+
+    if (item.mode === "automated") {
+      if (
+        item.implementation !== "module-boundaries" ||
+        getRecordKeys(item).some((key) => !commonKeys.includes(key) && key !== "implementation")
+      ) {
+        throw new Error(
+          `${FITNESS_CONFIG_PATH} fitnessFunctions[${index}] must use the supported "module-boundaries" implementation.`,
+        );
+      }
+
+      fitnessFunctions.push({
+        ...commonDefinition,
+        mode: "automated",
+        implementation: "module-boundaries",
+      });
+      continue;
+    }
+
+    if (
+      !isNonEmptyString(item.manualReason) ||
+      getRecordKeys(item).some((key) => !commonKeys.includes(key) && key !== "manualReason")
+    ) {
+      throw new Error(
+        `${FITNESS_CONFIG_PATH} fitnessFunctions[${index}] manual checks require a manualReason.`,
+      );
+    }
+
+    fitnessFunctions.push({
+      ...commonDefinition,
+      mode: "manual",
+      manualReason: item.manualReason,
+    });
+  }
+
+  const missingFitnessFunctions = REQUIRED_FITNESS_FUNCTIONS.filter(
+    (id) => !fitnessFunctionIds.has(id),
+  );
+  if (missingFitnessFunctions.length > 0) {
+    throw new Error(
+      `${FITNESS_CONFIG_PATH} must declare fitness functions: ${missingFitnessFunctions.join(", ")}.`,
     );
   }
 
@@ -193,5 +336,6 @@ export async function loadFitnessConfiguration(
   return {
     version: 1,
     modules: resolvedModules,
+    fitnessFunctions,
   };
 }

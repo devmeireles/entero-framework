@@ -42,8 +42,48 @@ describe("project discovery", () => {
 
     expect(discovery.detectedTechnologies).toEqual(["Node.js", "TypeScript"]);
     expect(discovery.detectedInfrastructure).toEqual(["Docker", "Docker Compose"]);
-    expect(discovery.recommendedProfile).toBe("typescript/node");
+    expect(discovery.recommendedProfiles).toEqual(["typescript/node"]);
     expect(discovery.existingCodebase).toBe(true);
+  });
+
+  it("recommends registered profiles that match local dependencies", async () => {
+    const directory = await createTemporaryDirectory();
+    await writeFile(
+      resolve(directory, "package.json"),
+      JSON.stringify({
+        dependencies: {
+          next: "^15.0.0",
+          express: "^5.0.0",
+          "@trpc/server": "^11.0.0",
+          pg: "^8.0.0",
+          "@prisma/client": "^6.0.0",
+          "drizzle-orm": "^0.0.0",
+        },
+        devDependencies: { typescript: "^5.8.0" },
+      }),
+    );
+
+    const discovery = await discoverProject(directory, [
+      { id: "typescript/node", title: "TypeScript and Node.js" },
+      { id: "typescript/next", title: "Next.js" },
+      { id: "typescript/express", title: "Express" },
+      { id: "typescript/trpc", title: "tRPC" },
+      { id: "database/postgresql", title: "PostgreSQL" },
+      { id: "typescript/prisma", title: "Prisma" },
+      { id: "typescript/drizzle", title: "Drizzle ORM" },
+      { id: "typescript/unsupported", title: "Not installed" },
+    ]);
+
+    expect(discovery.recommendedProfiles).toEqual([
+      "typescript/node",
+      "typescript/next",
+      "typescript/express",
+      "typescript/trpc",
+      "database/postgresql",
+      "typescript/prisma",
+      "typescript/drizzle",
+    ]);
+    expect(discovery.detectedTechnologies).toContain("PostgreSQL");
   });
 
   it("does not recommend a profile that is not registered", async () => {
@@ -54,7 +94,7 @@ describe("project discovery", () => {
     const discovery = await discoverProject(directory, []);
 
     expect(discovery.detectedTechnologies).toEqual(["Node.js", "TypeScript"]);
-    expect(discovery.recommendedProfile).toBeUndefined();
+    expect(discovery.recommendedProfiles).toEqual([]);
   });
 
   it("reports existing generated knowledge bundles as protected instruction files", async () => {

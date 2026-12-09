@@ -2,7 +2,9 @@
 
 The architecture ID in `.entero/manifest.yaml` selects architecture-specific
 guidance. It is independent of the technology profile: the same
-`typescript/node` profile can be used with either architecture below.
+technology profiles can be combined with either architecture below. See
+[Supported Technology Profiles](./supported-technology-profiles.md) for the
+registered stack options.
 
 ## Catalog
 

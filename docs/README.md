@@ -17,6 +17,8 @@
 
 - [Supported architectures](./architecture/supported-architectures.md) explains
   the architecture IDs accepted by the CLI and when to choose each.
+- [Supported technology profiles](./architecture/supported-technology-profiles.md)
+  lists the registered stack profiles and how to combine them.
 - [Fitness functions](./architecture/fitness-functions.md) explains how to
   turn architecture constraints into measurable checks, configure the initial
   TypeScript module-boundary check, and understand the limits of `entero validate`

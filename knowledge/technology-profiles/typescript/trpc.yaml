@@ -1,0 +1,47 @@
+id: technology-profile.typescript.trpc
+kind: technology-profile
+title: tRPC
+version: 1.0.0
+status: active
+profile: typescript/trpc
+summary: >
+  Expose TypeScript application capabilities through tRPC procedures while
+  keeping transport contracts and framework details outside the domain model.
+platform:
+  language: TypeScript
+  runtime: Node.js
+  runtimeVersion: ">=22.0.0"
+  moduleSystem: ECMAScript modules
+  moduleResolution: NodeNext
+  target: ES2022
+  packageManager: pnpm
+guidance:
+  - Treat routers and procedures as transport adapters that invoke application use cases.
+  - Validate procedure input at the boundary and derive authorization context from trusted server-side identity.
+  - Keep domain and application types independent of tRPC routers, procedures, and framework error classes.
+  - Organize routers around application capabilities and bounded contexts; avoid a single global router that owns business logic.
+  - Treat inferred client types as an internal TypeScript contract, not as a substitute for authorization, validation, or compatibility tests.
+  - Test procedure behavior and authorization boundaries, including expected client-visible errors.
+  - Pin tRPC package versions together and verify client/server compatibility during upgrades.
+commands:
+  - name: test
+    command: pnpm test
+    purpose: Run procedure, application, and integration tests.
+  - name: typecheck
+    command: pnpm typecheck
+    purpose: Check server and client TypeScript contracts.
+  - name: build
+    command: pnpm build
+    purpose: Compile the configured tRPC application.
+references: []
+applicability:
+  profiles:
+    - typescript/trpc
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - typescript
+  - trpc
+  - api
+  - technology-profile

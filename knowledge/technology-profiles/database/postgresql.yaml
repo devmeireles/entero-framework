@@ -1,0 +1,44 @@
+id: technology-profile.database.postgresql
+kind: technology-profile
+title: PostgreSQL
+version: 1.0.0
+status: active
+profile: database/postgresql
+summary: >
+  Use PostgreSQL as a durable relational store with explicit ownership,
+  integrity constraints, safe migrations, and observable operational limits.
+platform:
+  language: SQL
+  runtime: PostgreSQL
+  runtimeVersion: Project-pinned supported major version
+  moduleSystem: Database server
+  moduleResolution: Not applicable
+  target: Project-declared PostgreSQL deployment
+  packageManager: Project package manager for database clients and tooling
+guidance:
+  - Assign each schema and table to an explicit bounded-context or service owner; expose shared data through contracts rather than cross-owner writes.
+  - Use database constraints for durable integrity invariants, not only application validation.
+  - Commit ordered migrations and review them for locking, data volume, rollback limits, and compatibility with deployed application versions.
+  - Use least-privilege database roles and separate migration credentials from normal application credentials.
+  - Parameterize queries, bound connection pools, and configure query and connection timeouts.
+  - Test critical queries and migrations against the PostgreSQL major version used in deployment.
+  - Monitor connection saturation, slow queries, lock waits, storage growth, and backup restoration.
+commands:
+  - name: connect
+    command: psql "$DATABASE_URL" -c "SELECT version();"
+    purpose: Verify connectivity and report the connected PostgreSQL version when psql is installed.
+  - name: inspect-schemas
+    command: psql "$DATABASE_URL" -c "\\dn+"
+    purpose: Inspect database schemas and their owners when psql is installed.
+references: []
+applicability:
+  profiles:
+    - database/postgresql
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - database
+  - postgresql
+  - data-ownership
+  - technology-profile

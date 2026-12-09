@@ -1,4 +1,4 @@
-import { confirm, input, select } from "@inquirer/prompts";
+import { checkbox, confirm, input, select } from "@inquirer/prompts";
 
 import { ARCHITECTURE_CATALOG } from "../core/architecture-catalog.js";
 import type { ProjectLifecycle } from "../resolver/contracts/resolution-context.js";
@@ -45,9 +45,11 @@ function showDiscovery(discovery: Awaited<ReturnType<typeof discoverProject>>): 
     `  Infrastructure: ${discovery.detectedInfrastructure.join(", ") || "none detected"}`,
   );
   console.log(
-    `  Supported profile recommendation: ${discovery.recommendedProfile ?? "none for detected technology"}`,
+    `  Supported profile recommendations: ${discovery.recommendedProfiles.join(", ") || "none for detected technology"}`,
   );
-  console.log("Infrastructure detections are informational; no infrastructure profiles exist yet.");
+  console.log(
+    "Detected files and package metadata are recommendations, not architecture decisions.",
+  );
   console.log("Inspection stays local; project files and metadata are not sent to an AI service.");
   console.log("Agent choices create instruction files; Entero does not connect to an AI agent.");
 }
@@ -160,21 +162,15 @@ export async function runInteractiveWizard(workingDirectory: string): Promise<nu
       })),
       "modular-monolith",
     );
-    const profile = await choose(
-      "Choose a technology profile",
-      [
-        {
-          value: "none",
-          name: "No technology profile",
-          description: "Continue without technology-specific guidance",
-        },
-        ...supportedProfiles.map(({ id, title }) => ({
-          value: id,
-          name: `${title} (${id})`,
-        })),
-      ],
-      discovery.recommendedProfile ?? "none",
-    );
+    const profiles = await checkbox({
+      message: "Choose technology profiles (space to select, enter to continue)",
+      choices: supportedProfiles.map(({ id, title }) => ({
+        value: id,
+        name: `${title} (${id})`,
+        checked: discovery.recommendedProfiles.includes(id),
+      })),
+      required: false,
+    });
     const lifecycleDefault: ProjectLifecycle = discovery.existingCodebase
       ? "brownfield"
       : "greenfield";
@@ -200,7 +196,7 @@ export async function runInteractiveWizard(workingDirectory: string): Promise<nu
     console.log(`  Project: ${projectName}`);
     console.log(`  Description: ${description || "none"}`);
     console.log(`  Architecture: ${architecture}`);
-    console.log(`  Profile: ${profile}`);
+    console.log(`  Profiles: ${profiles.join(", ") || "none"}`);
     console.log(`  Lifecycle: ${lifecycle}`);
     console.log(`  Agent output: ${agent}`);
 
@@ -218,7 +214,7 @@ export async function runInteractiveWizard(workingDirectory: string): Promise<nu
         name: projectName,
         ...(description.length > 0 ? { description } : {}),
         architecture,
-        profiles: profile === "none" ? [] : [profile],
+        profiles,
         lifecycle,
       },
       workingDirectory,

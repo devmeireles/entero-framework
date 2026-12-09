@@ -1,93 +1,127 @@
 # Entero Framework
 
-An agent-first architecture framework based on Domain-Driven Design
-and Clean Architecture.
+**Architecture guidance for humans and AI coding agents, built around Domain-Driven Design and Clean Architecture.**
 
-## Development
+Entero is a local CLI and structured architecture knowledge base. It helps
+teams choose an architecture, make decisions explicit, validate project
+configuration, and generate focused instructions for their coding agents.
+Entero is not an application framework and does not add dependencies to your
+application.
 
-Install dependencies:
+## Get started
 
-```bash
-pnpm install
-```
+Requirements: Git, Node.js `>=22`, and pnpm.
 
-Run the interactive setup wizard from a consumer project root:
-
-```bash
-/path/to/entero-framework/bin/entero
-```
-
-The wizard recommends supported options from local project metadata and asks
-before writing. It does not upload project files or call an AI service. For
-non-interactive use and CLI options:
+From the root of your application:
 
 ```bash
-pnpm entero --help
+git clone https://github.com/devmeireles/entero-framework.git .entero-framework
+pnpm --dir .entero-framework install
+.entero-framework/bin/entero
 ```
 
-For consumer-project setup and the complete `init` → `validate` → `generate`
-workflow, start with the [Getting Started guide](./docs/usage/getting-started.md).
-The currently supported architectures are
-[`modular-monolith`](./docs/architecture/supported-architectures.md) and
-`microservices`; the only technology profile is `typescript/node`.
+The interactive wizard recommends registered profiles from local package
+metadata, lets you choose an architecture and one or more technology profiles,
+and asks before writing. It does not send project files to an AI service.
 
-Build:
+Then validate the configuration and generate agent guidance:
 
 ```bash
-pnpm build
+.entero-framework/bin/entero validate
+.entero-framework/bin/entero generate
 ```
 
-Run tests:
+Prefer explicit setup? From the application root:
 
 ```bash
-pnpm test
+.entero-framework/bin/entero init \
+  --architecture modular-monolith \
+  --profile typescript/node \
+  --profile typescript/next
+.entero-framework/bin/entero validate
+.entero-framework/bin/entero generate --adapter agents-md
 ```
 
-## Documentation
+See the [Getting Started guide](./docs/usage/getting-started.md) for the full
+workflow, including brownfield projects and safe regeneration.
 
-See the [documentation index](./docs/README.md) for setup, usage, supported
-architectures, architecture workflows, the glossary, and ADR guidance.
+## What Entero supports
 
-## Validate and check architecture
+### Architectures
 
-Run from the consumer project root using the CLI from your Entero checkout:
+- [`modular-monolith`](./docs/architecture/supported-architectures.md)
+- `microservices`
+
+### Technology profiles
+
+Profiles are selected independently from architecture and can be combined.
+
+| Profile ID            | Guidance for                        |
+| --------------------- | ----------------------------------- |
+| `typescript/node`     | TypeScript and Node.js baseline     |
+| `typescript/next`     | Next.js                             |
+| `typescript/express`  | Express                             |
+| `typescript/trpc`     | tRPC                                |
+| `database/postgresql` | PostgreSQL data ownership and usage |
+| `typescript/prisma`   | Prisma persistence                  |
+| `typescript/drizzle`  | Drizzle persistence                 |
+
+See the [profile catalog](./docs/architecture/supported-technology-profiles.md)
+for selection examples and the complete list.
+
+## Validate architecture
+
+`entero validate` checks the manifest and resolved Entero knowledge. The
+optional `entero check` currently enforces configured TypeScript
+modular-monolith public-API boundaries and acyclic module dependencies:
 
 ```bash
-/path/to/entero-framework/bin/entero validate
-/path/to/entero-framework/bin/entero check
+.entero-framework/bin/entero check
 ```
 
-`entero check` runs the configured TypeScript modular-monolith public API and
-dependency-cycle checks. See the
-[fitness-functions guide](./docs/architecture/fitness-functions.md) for
-configuration and limits.
+It also requires data-ownership, service-contract, and runtime checks to be
+registered. Those are reported as **MANUAL NOT RUN**; a successful command
+does not mean they were performed. See the [fitness-functions guide](./docs/architecture/fitness-functions.md)
+for configuration, practical evidence guidance, and limitations.
 
-## Generate provider instructions
+## Generate agent instructions
 
-```bash
-/path/to/entero-framework/bin/entero generate
-/path/to/entero-framework/bin/entero generate --adapter agents-md
-/path/to/entero-framework/bin/entero generate --adapter codex
-/path/to/entero-framework/bin/entero generate --adapter copilot
-/path/to/entero-framework/bin/entero generate --adapter claude
-/path/to/entero-framework/bin/entero generate --adapter generic --output .entero/generated
-```
-
-See the [Getting Started guide](./docs/usage/getting-started.md) for setup,
-initialization, validation, and safe regeneration details.
-
-Adapters write a short index that links to responsibility-based knowledge
-files. Generic output uses `.entero/generated/knowledge.md` and
-`.entero/generated/knowledge/*.md`; provider adapters write their standard
-instruction file plus supporting files under `.entero/generated/knowledge/`.
-Generation stops rather than overwriting any file in the output set.
-
-Primary adapter output paths:
+Choose a supported adapter:
 
 | Adapter     | Default output                    |
 | ----------- | --------------------------------- |
-| `generic`   | `.entero/generated/knowledge.md`  |
 | `agents-md` | `AGENTS.md`                       |
 | `codex`     | `AGENTS.md`                       |
 | `copilot`   | `.github/copilot-instructions.md` |
 | `claude`    | `CLAUDE.md`                       |
+| `generic`   | `.entero/generated/knowledge.md`  |
+
+```bash
+.entero-framework/bin/entero generate --adapter copilot
+```
+
+Generated indexes link to responsibility-based knowledge files. Entero stops
+instead of overwriting files in the output set.
+
+## Documentation
+
+- [Getting Started](./docs/usage/getting-started.md) — setup and CLI workflow.
+- [Documentation index](./docs/README.md) — architecture, workflows, ADRs, and
+  knowledge-base references.
+- [Supported architectures](./docs/architecture/supported-architectures.md).
+- [Supported technology profiles](./docs/architecture/supported-technology-profiles.md).
+- [Architecture fitness functions](./docs/architecture/fitness-functions.md).
+
+## Develop Entero
+
+From the repository root:
+
+```bash
+pnpm install
+pnpm build
+pnpm test
+pnpm lint
+```
+
+Use Node.js `>=22` as declared in `package.json`. Entero's CLI and wizard run
+locally; it does not connect to an AI agent or upload consumer project files.

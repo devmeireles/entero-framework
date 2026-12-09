@@ -1,0 +1,47 @@
+id: technology-profile.typescript.drizzle
+kind: technology-profile
+title: Drizzle ORM
+version: 1.0.0
+status: active
+profile: typescript/drizzle
+summary: >
+  Use Drizzle as a typed TypeScript persistence adapter while keeping database
+  schemas, migrations, and SQL concerns within infrastructure boundaries.
+platform:
+  language: TypeScript
+  runtime: Node.js
+  runtimeVersion: ">=22.0.0"
+  moduleSystem: ECMAScript modules
+  moduleResolution: NodeNext
+  target: ES2022
+  packageManager: pnpm
+guidance:
+  - Keep Drizzle schemas, query builders, and inferred database row types inside persistence adapters.
+  - Map database rows to domain-facing types at repository boundaries instead of exposing table models to application policies.
+  - Commit generated migrations and review SQL for ownership, integrity, locking, and compatibility before applying them.
+  - Make transaction boundaries explicit in application operations that require atomic persistence.
+  - Use parameterized query-builder operations and inspect raw SQL for injection risks and query-plan regressions.
+  - Test repository behavior and migrations against the configured database engine and version.
+  - Keep schema generation, migration review, and migration application as distinct workflow steps.
+commands:
+  - name: check-migrations
+    command: pnpm exec drizzle-kit check
+    purpose: Check migration history consistency for the configured Drizzle Kit setup.
+  - name: generate-migration
+    command: pnpm exec drizzle-kit generate
+    purpose: Generate a migration from the configured schema and migration settings.
+  - name: apply-migrations
+    command: pnpm exec drizzle-kit migrate
+    purpose: Apply pending migrations using the configured database connection.
+references: []
+applicability:
+  profiles:
+    - typescript/drizzle
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - typescript
+  - drizzle
+  - persistence
+  - technology-profile

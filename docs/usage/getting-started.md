@@ -34,11 +34,12 @@ For a guided setup, run the CLI with no command from the consumer project root:
 
 The wizard inspects top-level filenames and `package.json` metadata locally. It
 can recommend a technology profile only when it detects matching evidence and
-that profile exists in Entero's catalog. It shows detected infrastructure as
-informational because Entero does not yet provide infrastructure profiles.
-Architecture is a deliberate user choice; Entero does not guess it from files.
-The wizard asks for the project name and an optional one-sentence description,
-then lets you choose the architecture, profile, lifecycle, and agent output.
+that profile exists in Entero's catalog. It recommends registered profiles
+based on package dependencies but does not infer a database deployment from
+infrastructure files. Architecture is a deliberate user choice; Entero does
+not guess it from files. The wizard asks for the project name and an optional
+one-sentence description, then lets you choose the architecture, one or more
+profiles, lifecycle, and agent output.
 The description is stored in the manifest and included in generated agent
 instructions. The wizard confirms before writing and does not send source files
 or project metadata to an AI service.
@@ -58,15 +59,21 @@ cd /path/to/my-application
   --description "Manages customer subscriptions and invoices" \
   --architecture modular-monolith \
   --profile typescript/node \
+  --profile typescript/express \
+  --profile database/postgresql \
+  --profile typescript/prisma \
   --lifecycle greenfield
 ```
 
 For an existing system, use `--lifecycle brownfield` so Entero resolves the
 brownfield workflow. The current supported architectures are
-`modular-monolith` and `microservices`; the current technology profile is
-`typescript/node`. Architecture and profile support are checked against the
-framework's registered catalog. Unknown identifiers fail before initialization
-or project resolution.
+`modular-monolith` and `microservices`. Supported technology profiles include
+the TypeScript/Node baseline, Next.js, Express, tRPC, PostgreSQL, Prisma, and
+Drizzle. Profiles can be combined; add each applicable profile with a separate
+`--profile` option. See [Supported Technology Profiles](../architecture/supported-technology-profiles.md)
+for identifiers and combinations. Architecture and profile support are checked
+against the framework's registered catalog. Unknown identifiers fail before
+initialization or project resolution.
 
 Initialization creates:
 
@@ -107,7 +114,7 @@ resolved for the selected context.
 
 `entero validate` checks the manifest and resolved Knowledge Base; it does not
 scan application source code. For a TypeScript modular-monolith project, you
-can also configure and run Entero's initial module public API check as described
+can also configure and run Entero's initial architecture fitness check as described
 in [Architecture Fitness Functions](../architecture/fitness-functions.md):
 
 ```bash
@@ -115,10 +122,12 @@ in [Architecture Fitness Functions](../architecture/fitness-functions.md):
 ```
 
 This opt-in check requires `.entero/fitness-functions.yaml`, a `tsconfig.json`,
-the `modular-monolith` architecture, and the `typescript/node` profile. It
-does not replace project-specific database, service-contract, runtime, or
-review checks. It also fails when the configured module dependency graph
-contains a cycle.
+the `modular-monolith` architecture, and the `typescript/node` profile. Its
+fitness register must declare module boundaries, data ownership,
+service-contract compatibility, and runtime indicators. Only module boundaries
+are automated; the other checks are reported as **MANUAL NOT RUN** and remain
+the project's responsibility. The command also fails when the configured
+module dependency graph contains a cycle.
 
 ## 5. Generate agent guidance
 

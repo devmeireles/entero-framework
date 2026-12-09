@@ -44,14 +44,16 @@ For each automated check, include a compliant case and a violating case. A
 check that cannot demonstrate detection is not evidence that the architecture
 is enforced.
 
-## First automated check: module public APIs
+## Fitness check configuration
 
-For TypeScript modular-monolith projects, `entero check` currently enforces
-two structural rules: code inside a configured module may import another
-configured module only through that module's declared `publicApi` source file,
-and the resulting module dependency graph must be acyclic.
+For TypeScript modular-monolith projects, `entero check` requires a
+fitness-function register in `.entero/fitness-functions.yaml`. It currently
+automates the module public-API and dependency-cycle checks. Data ownership,
+service-contract compatibility, and runtime indicators must also be declared
+as manual checks until the consumer project selects tools that can verify them
+reliably.
 
-Create `.entero/fitness-functions.yaml` in the consumer project:
+Example:
 
 ```yaml
 version: 1
@@ -62,6 +64,43 @@ modules:
   - name: orders
     root: src/modules/orders
     publicApi: src/modules/orders/index.ts
+fitnessFunctions:
+  - id: module-boundaries
+    mode: automated
+    implementation: module-boundaries
+    constraint: Cross-module imports use public APIs and the dependency graph is acyclic.
+    scope: All configured TypeScript module roots.
+    passCriteria: No private cross-module imports or dependency cycles.
+    owner: Architecture owner
+    cadence: Every CI run
+    evidence: CI architecture-check output
+  - id: data-ownership
+    mode: manual
+    constraint: Modules access only data they own.
+    scope: Application persistence and storage access.
+    passCriteria: No direct access to another module's private data.
+    owner: Data owner
+    cadence: For each persistence change
+    evidence: Architecture review record
+    manualReason: Persistence libraries and storage conventions are project-specific.
+  - id: service-contract-compatibility
+    mode: manual
+    constraint: Provider changes preserve consumer contracts.
+    scope: Published service and module contracts.
+    passCriteria: All expected consumer contracts are registered and their tests pass.
+    owner: Contract owner
+    cadence: For each provider release
+    evidence: Consumer contract test report
+    manualReason: Contract tooling and provider ownership are project-specific.
+  - id: runtime-indicators
+    mode: manual
+    constraint: Critical workflows meet their reliability targets.
+    scope: Critical workflow SLOs and recovery behavior.
+    passCriteria: Agreed SLOs and failure-recovery tests meet blueprint targets.
+    owner: Operations owner
+    cadence: Every release and monthly review
+    evidence: Production dashboard and failure-test report
+    manualReason: Telemetry sources and runtime targets are project-specific.
 ```
 
 Each root must be a non-overlapping source directory, and each public API must
@@ -71,6 +110,13 @@ reports the importer, line, and private target for violations. It analyzes
 `.ts`, `.tsx`, `.mts`, and `.cts` files within the configured module roots,
 including static imports and re-exports, dynamic imports, type imports,
 CommonJS `require` calls, and triple-slash path references.
+
+All four check IDs shown above are required. Every entry must define a
+constraint, scope, measurable pass criteria, owner, cadence, and evidence
+location. Manual entries additionally require a reason they are not automated.
+Entero validates these declarations; it does not verify that owners, reviews,
+or evidence actually exist. Replace the illustrative owners and evidence
+locations above with the consumer project's actual roles and systems.
 
 Run the check locally and in CI:
 
@@ -88,11 +134,34 @@ imports through their public APIs. A cycle report names the module path that
 must be broken; intentional architectural relationships should be redesigned
 to remove the cycle rather than ignored by the check.
 
+The output lists manual checks as `MANUAL NOT RUN`, including their owner,
+cadence, evidence location, pass criteria, and reason. A zero exit code means
+only that the automated checks passed; it does not mean the manual checks
+passed or were performed.
+
+## Running the project-specific manual checks
+
+The register makes the expected work and evidence visible, but each consumer
+project must connect these controls to its own schema, contract sources, and
+operational telemetry. Agree on the concrete source of evidence with the
+named owner before relying on a check:
+
+| Manual control                 | Practical verification and evidence                                                                                                                                                                                                                                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data ownership                 | Maintain a table/schema-to-module ownership map. For each persistence change, review migrations and repository access against it; where supported, verify database grants and run tests that reject unauthorized cross-owner writes. Keep the reviewed ownership map and migration/permission test output as evidence. |
+| Service-contract compatibility | Identify expected consumers and the canonical contract source (for example, OpenAPI, protobuf, or consumer-driven contracts). Run compatibility checks and consumer tests for provider changes; retain the contract diff and CI test report.                                                                           |
+| Runtime indicators             | Name critical workflows, measurable SLO thresholds, and review windows in the blueprint. Review dashboards, alerts, and failure/recovery test results at release and the declared periodic cadence; link the dashboard snapshot and test report as evidence.                                                           |
+
+These are implementation options rather than framework-wide guarantees. A
+manual review remains manual unless the project has a reliable automated
+check wired into its own CI or operations workflow.
+
 This is an initial source-level check, not a complete architecture verifier.
 It does not check dependencies outside the configured module roots, database
-access, contracts, runtime behavior, CI configuration, or human-owned blueprint
-fields such as owner, cadence, and evidence location. Record those remaining
-controls and their owners in the architecture blueprint.
+access, contracts, runtime behavior, CI configuration, or whether manual
+controls were executed. The register captures owners, cadence, and evidence
+locations for manual controls, but those declarations are not proof that checks
+took place; record actual review results in the project's workflow.
 
 ## What Entero validates today
 

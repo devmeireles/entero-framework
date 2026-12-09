@@ -15,6 +15,76 @@ async function createTemporaryDirectory(): Promise<string> {
   return directory;
 }
 
+const fitnessModules = [
+  {
+    name: "catalog",
+    root: "src/modules/catalog",
+    publicApi: "src/modules/catalog/index.ts",
+  },
+  {
+    name: "orders",
+    root: "src/modules/orders",
+    publicApi: "src/modules/orders/index.ts",
+  },
+];
+
+const fitnessFunctions = [
+  {
+    id: "module-boundaries",
+    mode: "automated",
+    implementation: "module-boundaries",
+    constraint: "Modules import peers through public APIs and remain acyclic.",
+    scope: "Configured TypeScript module roots.",
+    passCriteria: "No private imports or dependency cycles.",
+    owner: "Architecture owner",
+    cadence: "Every CI run",
+    evidence: "CI architecture-check job output",
+  },
+  {
+    id: "data-ownership",
+    mode: "manual",
+    constraint: "Modules access only data they own.",
+    scope: "Application persistence and storage access.",
+    passCriteria: "No direct access to another module's private data.",
+    owner: "Data owner",
+    cadence: "Each persistence change",
+    evidence: "Architecture review record",
+    manualReason: "Persistence tooling and table conventions are project-specific.",
+  },
+  {
+    id: "service-contract-compatibility",
+    mode: "manual",
+    constraint: "Provider changes preserve consumer contracts.",
+    scope: "Published service and module contracts.",
+    passCriteria: "All registered consumer contract tests pass.",
+    owner: "Contract owner",
+    cadence: "Every provider release",
+    evidence: "Consumer contract test report",
+    manualReason: "Contract tooling and provider ownership are project-specific.",
+  },
+  {
+    id: "runtime-indicators",
+    mode: "manual",
+    constraint: "Critical runtime workflows meet their reliability targets.",
+    scope: "Critical workflow SLOs and recovery behavior.",
+    passCriteria: "Agreed SLOs and failure-recovery tests meet blueprint targets.",
+    owner: "Operations owner",
+    cadence: "Every release and monthly review",
+    evidence: "Production dashboard and failure-test report",
+    manualReason: "Telemetry sources and runtime targets are project-specific.",
+  },
+];
+
+function createFitnessConfigurationYaml(
+  configuredFitnessFunctions: readonly Record<string, unknown>[] = fitnessFunctions,
+): string {
+  return stringify({
+    version: 1,
+    modules: fitnessModules,
+    fitnessFunctions: configuredFitnessFunctions,
+  });
+}
+
 async function readGeneratedBundleContent(directory: string): Promise<string> {
   const bundleDirectory = resolve(directory, ".entero", "generated", "knowledge");
   const files = await readdir(bundleDirectory);
@@ -110,12 +180,10 @@ describe("Entero CLI initialization", () => {
     const directory = await createTemporaryDirectory();
     const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    await expect(runCli(["init", "--profile", "typescript/next"], directory)).resolves.toBe(1);
+    await expect(runCli(["init", "--profile", "typescript/unknown"], directory)).resolves.toBe(1);
 
     expect(error).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "Unsupported technology profile(s): typescript/next. Supported profiles: typescript/node.",
-      ),
+      expect.stringContaining("Unsupported technology profile(s): typescript/unknown."),
     );
     await expect(readFile(resolve(directory, ".entero", "manifest.yaml"), "utf8")).rejects.toThrow(
       "ENOENT",
@@ -151,7 +219,7 @@ describe("Entero CLI initialization", () => {
           manifestVersion: 1,
           project: { name: "unsupported-profile-project" },
           architecture: "modular-monolith",
-          profiles: ["typescript/node", "typescript/next"],
+          profiles: ["typescript/node", "typescript/unknown"],
           projectLifecycle: "greenfield",
         }),
         "utf8",
@@ -160,9 +228,7 @@ describe("Entero CLI initialization", () => {
       await expect(runCli([command], directory)).resolves.toBe(1);
 
       expect(error).toHaveBeenCalledWith(
-        expect.stringContaining(
-          "Unsupported technology profile(s): typescript/next. Supported profiles: typescript/node.",
-        ),
+        expect.stringContaining("Unsupported technology profile(s): typescript/unknown."),
       );
     },
   );
@@ -291,16 +357,7 @@ describe("Entero CLI command dispatch", () => {
     );
     await writeFile(
       resolve(directory, ".entero", "fitness-functions.yaml"),
-      [
-        "version: 1",
-        "modules:",
-        "  - name: catalog",
-        "    root: src/modules/catalog",
-        "    publicApi: src/modules/catalog/index.ts",
-        "  - name: orders",
-        "    root: src/modules/orders",
-        "    publicApi: src/modules/orders/index.ts",
-      ].join("\n"),
+      createFitnessConfigurationYaml(),
     );
     await writeFile(resolve(directory, "src/modules/catalog/index.ts"), "export const id = 1;\n");
     await writeFile(
@@ -311,10 +368,17 @@ describe("Entero CLI command dispatch", () => {
 
     await expect(runCli(["check"], directory)).resolves.toBe(0);
     expect(log).toHaveBeenCalledWith(
-      expect.stringContaining("PASS checked 2 module(s) for private cross-module imports."),
+      expect.stringContaining("PASS 2 configured module(s) use public APIs."),
     );
     expect(log).toHaveBeenCalledWith(
-      expect.stringContaining("PASS no dependency cycles across 2 module(s)."),
+      expect.stringContaining("PASS dependency graph is acyclic across 2 module(s)."),
+    );
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining("MANUAL NOT RUN data-ownership: Modules access only data they own."),
+    );
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("MANUAL NOT RUN runtime-indicators:"));
+    expect(log).toHaveBeenCalledWith(
+      expect.stringContaining("Result: AUTOMATED CHECKS PASSED (1); MANUAL CHECKS NOT RUN (3)."),
     );
   });
 
@@ -339,16 +403,7 @@ describe("Entero CLI command dispatch", () => {
     );
     await writeFile(
       resolve(directory, ".entero", "fitness-functions.yaml"),
-      [
-        "version: 1",
-        "modules:",
-        "  - name: catalog",
-        "    root: src/modules/catalog",
-        "    publicApi: src/modules/catalog/index.ts",
-        "  - name: orders",
-        "    root: src/modules/orders",
-        "    publicApi: src/modules/orders/index.ts",
-      ].join("\n"),
+      createFitnessConfigurationYaml(),
     );
     await writeFile(resolve(directory, "src/modules/catalog/index.ts"), "export const id = 1;\n");
     await writeFile(
@@ -380,7 +435,9 @@ describe("Entero CLI command dispatch", () => {
       expect.stringContaining("FAIL MODULE_PRIVATE_IMPORT src/modules/orders/reference.ts:1"),
     );
     expect(log).toHaveBeenCalledWith(
-      expect.stringContaining("Result: FAILED (3 fitness violation(s))."),
+      expect.stringContaining(
+        "Result: FAILED (3 automated violation(s)); 3 manual check(s) not run.",
+      ),
     );
   });
 
@@ -400,16 +457,7 @@ describe("Entero CLI command dispatch", () => {
     );
     await writeFile(
       resolve(directory, ".entero", "fitness-functions.yaml"),
-      [
-        "version: 1",
-        "modules:",
-        "  - name: catalog",
-        "    root: src/modules/catalog",
-        "    publicApi: src/modules/catalog/index.ts",
-        "  - name: orders",
-        "    root: src/modules/orders",
-        "    publicApi: src/modules/orders/index.ts",
-      ].join("\n"),
+      createFitnessConfigurationYaml(),
     );
     await writeFile(
       resolve(directory, "src/modules/catalog/index.ts"),
@@ -426,7 +474,9 @@ describe("Entero CLI command dispatch", () => {
       expect.stringContaining("FAIL MODULE_DEPENDENCY_CYCLE catalog -> orders -> catalog"),
     );
     expect(log).toHaveBeenCalledWith(
-      expect.stringContaining("Result: FAILED (1 fitness violation(s))."),
+      expect.stringContaining(
+        "Result: FAILED (1 automated violation(s)); 3 manual check(s) not run.",
+      ),
     );
   });
 
@@ -440,6 +490,69 @@ describe("Entero CLI command dispatch", () => {
 
     await expect(runCli(["check"], directory)).resolves.toBe(1);
     expect(error).toHaveBeenCalledWith(expect.stringContaining(".entero/fitness-functions.yaml"));
+  });
+
+  it("rejects fitness records missing required ownership metadata", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject(
+      ["--architecture", "modular-monolith", "--profile", "typescript/node"],
+      directory,
+    );
+    const incompleteFitnessFunctions = fitnessFunctions.map((check) =>
+      check.id === "runtime-indicators" ? { ...check, evidence: "  " } : check,
+    );
+    await writeFile(
+      resolve(directory, ".entero", "fitness-functions.yaml"),
+      createFitnessConfigurationYaml(incompleteFitnessFunctions),
+    );
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["check"], directory)).resolves.toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "fitnessFunctions[3] requires an id, mode, constraint, scope, passCriteria, owner, cadence, and evidence",
+      ),
+    );
+  });
+
+  it("requires every registered fitness function", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject(
+      ["--architecture", "modular-monolith", "--profile", "typescript/node"],
+      directory,
+    );
+    const withoutDataOwnership = fitnessFunctions.filter((check) => check.id !== "data-ownership");
+    await writeFile(
+      resolve(directory, ".entero", "fitness-functions.yaml"),
+      createFitnessConfigurationYaml(withoutDataOwnership),
+    );
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["check"], directory)).resolves.toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("must declare fitness functions: data-ownership"),
+    );
+  });
+
+  it("requires manual checks to explain why they are not automated", async () => {
+    const directory = await createTemporaryDirectory();
+    await initializeProject(
+      ["--architecture", "modular-monolith", "--profile", "typescript/node"],
+      directory,
+    );
+    const missingManualReason = fitnessFunctions.map((check) =>
+      check.id === "data-ownership" ? { ...check, manualReason: "  " } : check,
+    );
+    await writeFile(
+      resolve(directory, ".entero", "fitness-functions.yaml"),
+      createFitnessConfigurationYaml(missingManualReason),
+    );
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await expect(runCli(["check"], directory)).resolves.toBe(1);
+    expect(error).toHaveBeenCalledWith(
+      expect.stringContaining("manual checks require a manualReason"),
+    );
   });
 
   it("generates the default generic artifact", async () => {

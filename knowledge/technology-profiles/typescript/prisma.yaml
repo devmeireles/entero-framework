@@ -1,0 +1,47 @@
+id: technology-profile.typescript.prisma
+kind: technology-profile
+title: Prisma
+version: 1.0.0
+status: active
+profile: typescript/prisma
+summary: >
+  Use Prisma as a TypeScript persistence adapter while keeping generated client
+  types, schema decisions, and migrations outside domain policy.
+platform:
+  language: TypeScript
+  runtime: Node.js
+  runtimeVersion: ">=22.0.0"
+  moduleSystem: ECMAScript modules
+  moduleResolution: NodeNext
+  target: ES2022
+  packageManager: pnpm
+guidance:
+  - Keep Prisma Client behind repositories or persistence adapters; do not make generated client types part of domain contracts.
+  - Treat schema.prisma and committed migrations as reviewed persistence artifacts with clear data ownership.
+  - Use prisma migrate deploy for committed migrations in deployment workflows; do not use schema push as a production migration strategy.
+  - Keep migration generation separate from migration application, and review generated SQL for destructive or locking operations.
+  - Scope transactions to application consistency boundaries and handle transaction conflicts explicitly.
+  - Use a least-privilege runtime database role and a separate migration role where the deployment model permits it.
+  - Test repository behavior against the actual database provider and version used by the project.
+commands:
+  - name: validate-schema
+    command: pnpm exec prisma validate
+    purpose: Validate the Prisma schema and datasource configuration.
+  - name: generate-client
+    command: pnpm exec prisma generate
+    purpose: Generate the Prisma Client for the configured schema.
+  - name: deploy-migrations
+    command: pnpm exec prisma migrate deploy
+    purpose: Apply committed migrations in a deployment environment.
+references: []
+applicability:
+  profiles:
+    - typescript/prisma
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - typescript
+  - prisma
+  - persistence
+  - technology-profile

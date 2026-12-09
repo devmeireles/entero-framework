@@ -27,6 +27,23 @@ describe("Technology profile loader", () => {
     expect(profile.commands.map(({ name }) => name)).toContain("typecheck");
   });
 
+  it.each([
+    ["typescript/next", "typescript/next.yaml"],
+    ["typescript/express", "typescript/express.yaml"],
+    ["typescript/trpc", "typescript/trpc.yaml"],
+    ["database/postgresql", "database/postgresql.yaml"],
+    ["typescript/prisma", "typescript/prisma.yaml"],
+    ["typescript/drizzle", "typescript/drizzle.yaml"],
+  ])("loads the %s profile", async (profileId, fileName) => {
+    const profile = await loadTechnologyProfile(
+      resolve(projectRoot, "knowledge/technology-profiles", fileName),
+      options,
+    );
+
+    expect(profile.profile).toBe(profileId);
+    expect(profile.status).toBe("active");
+  });
+
   it("reports schema-invalid technology profiles", async () => {
     await expect(
       loadTechnologyProfile(

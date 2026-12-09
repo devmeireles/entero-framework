@@ -71,7 +71,7 @@ describe("Knowledge base resolution", () => {
   });
 
   it("loads the complete knowledge base", () => {
-    expect(registry.list()).toHaveLength(49);
+    expect(registry.list()).toHaveLength(55);
 
     expect(registry.getByKind("principle")).toHaveLength(6);
     expect(registry.getByKind("rule")).toHaveLength(7);
@@ -80,7 +80,7 @@ describe("Knowledge base resolution", () => {
     expect(registry.getByKind("anti-pattern")).toHaveLength(3);
     expect(registry.getByKind("glossary")).toHaveLength(1);
     expect(registry.getByKind("workflow")).toHaveLength(4);
-    expect(registry.getByKind("technology-profile")).toHaveLength(1);
+    expect(registry.getByKind("technology-profile")).toHaveLength(7);
     expect(registry.get("specification.clean.layer-boundaries")).toBeDefined();
     expect(registry.get("pattern.clean.ports-and-adapters")).toBeDefined();
     expect(registry.get("pattern.ddd.value-object")).toBeDefined();

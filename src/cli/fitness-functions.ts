@@ -26,10 +26,18 @@ export async function runFitnessFunctions(
     workingDirectory,
     configuration.modules,
   );
+  const automatedChecks = configuration.fitnessFunctions.filter(({ mode }) => mode === "automated");
+  const manualChecks = configuration.fitnessFunctions.filter((check) => check.mode === "manual");
 
   console.log("\nEntero fitness checks:");
-  console.log("  Module public API boundaries");
-  console.log("  Module dependency cycles");
+  for (const check of automatedChecks) {
+    console.log(`  AUTOMATED ${check.id}: ${check.constraint}`);
+    console.log(`    Scope: ${check.scope}`);
+    console.log(`    Pass: ${check.passCriteria}`);
+    console.log(
+      `    Owner: ${check.owner}; cadence: ${check.cadence}; evidence: ${check.evidence}`,
+    );
+  }
 
   let failureCount = 0;
   if (violations.length > 0) {
@@ -42,9 +50,7 @@ export async function runFitnessFunctions(
       );
     }
   } else {
-    console.log(
-      `  PASS checked ${configuration.modules.length} module(s) for private cross-module imports.`,
-    );
+    console.log(`  PASS ${configuration.modules.length} configured module(s) use public APIs.`);
   }
 
   if (dependencyCycles.length > 0) {
@@ -55,14 +61,32 @@ export async function runFitnessFunctions(
       );
     }
   } else {
-    console.log(`  PASS no dependency cycles across ${configuration.modules.length} module(s).`);
+    console.log(
+      `  PASS dependency graph is acyclic across ${configuration.modules.length} module(s).`,
+    );
+  }
+
+  for (const check of manualChecks) {
+    console.log(`  MANUAL NOT RUN ${check.id}: ${check.constraint}`);
+    console.log(`    Scope: ${check.scope}`);
+    console.log(`    Pass: ${check.passCriteria}`);
+    console.log(
+      `    Owner: ${check.owner}; cadence: ${check.cadence}; evidence: ${check.evidence}`,
+    );
+    console.log(`    Reason: ${check.manualReason}`);
   }
 
   if (failureCount > 0) {
-    console.log(`\nResult: FAILED (${failureCount} fitness violation(s)).`);
+    console.log(
+      `\nResult: FAILED (${failureCount} automated violation(s)); ` +
+        `${manualChecks.length} manual check(s) not run.`,
+    );
     return false;
   }
 
-  console.log("\nResult: PASSED.");
+  console.log(
+    `\nResult: AUTOMATED CHECKS PASSED (${automatedChecks.length}); ` +
+      `MANUAL CHECKS NOT RUN (${manualChecks.length}).`,
+  );
   return true;
 }

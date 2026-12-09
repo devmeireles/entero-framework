@@ -1,0 +1,47 @@
+id: technology-profile.typescript.express
+kind: technology-profile
+title: Express
+version: 1.0.0
+status: active
+profile: typescript/express
+summary: >
+  Build TypeScript HTTP services with Express while keeping transport concerns
+  separate from application and domain policies.
+platform:
+  language: TypeScript
+  runtime: Node.js
+  runtimeVersion: ">=22.0.0"
+  moduleSystem: ECMAScript modules
+  moduleResolution: NodeNext
+  target: ES2022
+  packageManager: pnpm
+guidance:
+  - Keep Express routers, middleware, request and response objects inside the HTTP adapter.
+  - Validate and normalize untrusted route, query, header, and body data before invoking application use cases.
+  - Keep middleware order explicit; apply request identity and authorization consistently before protected handlers.
+  - Use one centralized error-handling boundary and map internal failures to stable HTTP responses without exposing implementation details.
+  - Keep domain and application code independent of Express and HTTP status codes.
+  - Test use cases directly, and test middleware, routing, and serialization at the HTTP boundary.
+  - Pin the Express version and review compatibility and security advisories during upgrades.
+commands:
+  - name: test
+    command: pnpm test
+    purpose: Run the project's automated test suite.
+  - name: typecheck
+    command: pnpm typecheck
+    purpose: Check TypeScript without emitting build output.
+  - name: build
+    command: pnpm build
+    purpose: Compile the service for its configured Node.js runtime.
+references: []
+applicability:
+  profiles:
+    - typescript/express
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - typescript
+  - express
+  - http
+  - technology-profile

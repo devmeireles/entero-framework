@@ -1,0 +1,47 @@
+id: technology-profile.typescript.next
+kind: technology-profile
+title: Next.js
+version: 1.0.0
+status: active
+profile: typescript/next
+summary: >
+  Build TypeScript web applications with Next.js while keeping framework
+  routing, rendering, and server capabilities at the application boundary.
+platform:
+  language: TypeScript
+  runtime: Node.js and web browsers
+  runtimeVersion: ">=22.0.0 for the Node.js runtime"
+  moduleSystem: ECMAScript modules
+  moduleResolution: Bundler
+  target: Modern browsers and Node.js
+  packageManager: pnpm
+guidance:
+  - Keep domain and application policies independent of Next.js route handlers, Server Actions, React, and rendering conventions.
+  - Treat route handlers and Server Actions as transport adapters; validate their inputs and translate them into application commands.
+  - Mark server-only modules explicitly and never expose credentials or privileged data access to client components.
+  - Keep client components focused on interaction; prefer server rendering for data that does not require browser state.
+  - Define cache, revalidation, and authorization behavior explicitly for each data access path.
+  - Test business behavior independently from rendering, and add route, rendering, and browser tests at the boundaries they cover.
+  - Pin the Next.js version and validate framework upgrades against the project's rendering and caching behavior.
+commands:
+  - name: development
+    command: pnpm exec next dev
+    purpose: Start the Next.js development server.
+  - name: build
+    command: pnpm exec next build
+    purpose: Build the application with the configured Next.js version.
+  - name: production
+    command: pnpm exec next start
+    purpose: Run the production build locally.
+references: []
+applicability:
+  profiles:
+    - typescript/next
+  projectLifecycle:
+    - greenfield
+    - brownfield
+tags:
+  - typescript
+  - nextjs
+  - web
+  - technology-profile
