@@ -29,7 +29,6 @@
     "globals": "^16.0.0",
     "prettier": "^3.0.0",
     "tsx": "^4.0.0",
-    "typescript": "^5.8.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^3.0.0"
   },
@@ -37,6 +36,7 @@
     "@inquirer/prompts": "^7.10.1",
     "ajv": "^8.20.0",
     "commander": "^14.0.2",
+    "typescript": "^5.9.3",
     "yaml": "^2.9.1"
   }
 }

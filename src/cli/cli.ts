@@ -13,6 +13,7 @@ import {
 } from "./project-generator.js";
 import { runInteractiveWizard } from "./interactive-wizard.js";
 import { validateProject } from "./project-validator.js";
+import { runFitnessFunctions } from "./fitness-functions.js";
 
 export { initializeProject } from "./project-initializer.js";
 export { generateProject } from "./project-generator.js";
@@ -82,6 +83,17 @@ function createProgram(workingDirectory: string): Command {
   );
   validateCommand.action(async () => {
     const passed = await validateProject(workingDirectory);
+
+    if (!passed) {
+      throw new CommandValidationFailure();
+    }
+  });
+
+  const checkCommand = configureCommand(
+    program.command("check").description("Run configured architecture fitness checks"),
+  );
+  checkCommand.action(async () => {
+    const passed = await runFitnessFunctions(workingDirectory);
 
     if (!passed) {
       throw new CommandValidationFailure();

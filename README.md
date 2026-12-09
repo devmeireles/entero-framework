@@ -48,9 +48,21 @@ pnpm test
 See the [documentation index](./docs/README.md) for setup, usage, supported
 architectures, architecture workflows, the glossary, and ADR guidance.
 
-## Generate provider instructions
+## Validate and check architecture
 
 Run from the consumer project root using the CLI from your Entero checkout:
+
+```bash
+/path/to/entero-framework/bin/entero validate
+/path/to/entero-framework/bin/entero check
+```
+
+`entero check` runs the configured TypeScript modular-monolith public API and
+dependency-cycle checks. See the
+[fitness-functions guide](./docs/architecture/fitness-functions.md) for
+configuration and limits.
+
+## Generate provider instructions
 
 ```bash
 /path/to/entero-framework/bin/entero generate

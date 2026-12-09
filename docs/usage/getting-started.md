@@ -105,10 +105,20 @@ Validation checks the manifest schema, supported architecture/profile
 selections, Knowledge Base document schemas and references, and the knowledge
 resolved for the selected context.
 
-**Important:** `entero validate` does not scan application source code or prove
-that module, service, dependency, or runtime constraints are satisfied. Define
-and run project-specific architecture fitness functions as described in
-[Architecture Fitness Functions](../architecture/fitness-functions.md).
+`entero validate` checks the manifest and resolved Knowledge Base; it does not
+scan application source code. For a TypeScript modular-monolith project, you
+can also configure and run Entero's initial module public API check as described
+in [Architecture Fitness Functions](../architecture/fitness-functions.md):
+
+```bash
+/path/to/entero-framework/bin/entero check
+```
+
+This opt-in check requires `.entero/fitness-functions.yaml`, a `tsconfig.json`,
+the `modular-monolith` architecture, and the `typescript/node` profile. It
+does not replace project-specific database, service-contract, runtime, or
+review checks. It also fails when the configured module dependency graph
+contains a cycle.
 
 ## 5. Generate agent guidance
 
@@ -150,8 +160,9 @@ provider-specific root files such as `AGENTS.md` or
 - Re-run `generate` after reviewing the new resolution and choosing a safe
   output path.
 - Update the blueprint and ADRs when an approved decision or boundary changes.
-- Keep architecture checks in the consumer project's tests or CI; Entero does
-  not run those checks automatically.
+- Keep checks outside the module-boundary rule in the consumer project's tests,
+  CI, and operations setup. Entero does not run checks automatically; invoke
+  `entero check` explicitly in local or CI workflows when configured.
 
 ## Common errors
 

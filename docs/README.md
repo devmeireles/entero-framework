@@ -18,6 +18,7 @@
 - [Supported architectures](./architecture/supported-architectures.md) explains
   the architecture IDs accepted by the CLI and when to choose each.
 - [Fitness functions](./architecture/fitness-functions.md) explains how to
-  turn architecture constraints into measurable checks and what `entero
-validate` currently does and does not inspect.
+  turn architecture constraints into measurable checks, configure the initial
+  TypeScript module-boundary check, and understand the limits of `entero validate`
+  and `entero check`.
 - The canonical, agent-resolved knowledge lives under [`knowledge/`](../knowledge/).

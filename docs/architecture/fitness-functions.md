@@ -44,11 +44,62 @@ For each automated check, include a compliant case and a violating case. A
 check that cannot demonstrate detection is not evidence that the architecture
 is enforced.
 
+## First automated check: module public APIs
+
+For TypeScript modular-monolith projects, `entero check` currently enforces
+two structural rules: code inside a configured module may import another
+configured module only through that module's declared `publicApi` source file,
+and the resulting module dependency graph must be acyclic.
+
+Create `.entero/fitness-functions.yaml` in the consumer project:
+
+```yaml
+version: 1
+modules:
+  - name: catalog
+    root: src/modules/catalog
+    publicApi: src/modules/catalog/index.ts
+  - name: orders
+    root: src/modules/orders
+    publicApi: src/modules/orders/index.ts
+```
+
+Each root must be a non-overlapping source directory, and each public API must
+be a source file inside its module root. The check resolves TypeScript imports
+using the project's `tsconfig.json`, including configured path aliases, and
+reports the importer, line, and private target for violations. It analyzes
+`.ts`, `.tsx`, `.mts`, and `.cts` files within the configured module roots,
+including static imports and re-exports, dynamic imports, type imports,
+CommonJS `require` calls, and triple-slash path references.
+
+Run the check locally and in CI:
+
+```bash
+/path/to/entero-framework/bin/entero check
+```
+
+The command requires the `modular-monolith` architecture and
+`typescript/node` profile. A missing or invalid configuration, missing
+`tsconfig.json`, or unresolved relative/path-alias import fails the command;
+it does not report a pass when it cannot check a configured module.
+
+The cycle check uses imports resolved between configured modules, including
+imports through their public APIs. A cycle report names the module path that
+must be broken; intentional architectural relationships should be redesigned
+to remove the cycle rather than ignored by the check.
+
+This is an initial source-level check, not a complete architecture verifier.
+It does not check dependencies outside the configured module roots, database
+access, contracts, runtime behavior, CI configuration, or human-owned blueprint
+fields such as owner, cadence, and evidence location. Record those remaining
+controls and their owners in the architecture blueprint.
+
 ## What Entero validates today
 
 `entero validate` checks the consumer manifest, supported architecture and
 technology-profile IDs, Knowledge Base schemas/references/dependencies, and the
 contextual knowledge resolution. It does **not** inspect consumer source code,
 database permissions, service contracts, deployment pipelines, or runtime
-telemetry. Those checks belong in the consumer project's test, CI, and
-operations setup.
+telemetry. `entero check` runs only the configured TypeScript module public API
+and dependency-cycle checks above; other source, contract, CI, and runtime
+checks remain the consumer project's responsibility.
